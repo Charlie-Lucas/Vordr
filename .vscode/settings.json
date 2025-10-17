@@ -1,0 +1,56 @@
+{
+    // Configuration GitHub Copilot
+    "github.copilot.enable": {
+        "*": true,
+        "markdown": true,
+        "plaintext": false
+    },
+    // Activer les instructions personnalisées
+    "github.copilot.chat.codeGeneration.useInstructionFiles": true,
+    // Activer les fichiers de prompts
+    "chat.promptFiles": true,
+    // Localisation des fichiers d'instructions
+    "chat.instructionsFilesLocations": [
+        ".github/instructions"
+    ],
+    // Localisation des fichiers de prompts
+    "chat.promptFilesLocations": [
+        ".github/prompts"
+    ],
+    // Localisation des fichiers de modes de chat
+    "chat.modeFilesLocations": [
+        ".github/chatmodes"
+    ],
+    // Support MCP
+    "chat.mcp.access": "all",
+    "chat.mcp.autostart": true,
+    // Support des fichiers AGENTS.md
+    "chat.useAgentsMdFile": true,
+    "chat.useNestedAgentsMdFiles": false,
+    // Modèle par défaut
+    "github.copilot.advanced": {
+        "defaultModel": "gpt-4o"
+    },
+    // Editeur - Suggestions
+    "editor.inlineSuggest.enabled": true,
+    "editor.quickSuggestions": {
+        "other": true,
+        "comments": true,
+        "strings": true
+    },
+    // Formatage automatique
+    "editor.formatOnSave": true,
+    "editor.formatOnPaste": true,
+    // Autres paramètres utiles
+    "files.autoSave": "onFocusChange",
+    "files.trimTrailingWhitespace": true,
+    "files.insertFinalNewline": true,
+    // Git
+    "git.enableSmartCommit": true,
+    "git.autofetch": true,
+    // Terminal
+    "terminal.integrated.defaultProfile.linux": "bash",
+    "terminal.integrated.fontSize": 13,
+    // Extensions recommandées activées
+    "extensions.ignoreRecommendations": false
+}
