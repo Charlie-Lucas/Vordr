@@ -24,6 +24,7 @@
     // Support MCP
     "chat.mcp.access": "all",
     "chat.mcp.autostart": true,
+    "chat.mcp.configFile": "config/mcp.json",
     // Support des fichiers AGENTS.md
     "chat.useAgentsMdFile": true,
     "chat.useNestedAgentsMdFiles": false,

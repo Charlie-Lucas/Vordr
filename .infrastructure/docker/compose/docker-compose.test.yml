@@ -1,0 +1,74 @@
+version: '3.8'
+
+services:
+  # Serveur MCP GitHub
+  mcp-github:
+    image: ghcr.io/github/github-mcp-server:latest
+    container_name: mcp-github-server-test
+    ports:
+      - "3100:3100"
+    environment:
+      - GITHUB_TOKEN=${GITHUB_TOKEN}
+      - PORT=3100
+      - NODE_ENV=test
+    restart: "no"
+    networks:
+      - mcp-network-test
+
+  # Serveur MCP Database
+  mcp-database:
+    build:
+      context: ../../../mcp-servers/database
+      dockerfile: Dockerfile
+    container_name: mcp-database-server-test
+    environment:
+      - DATABASE_URL=${DATABASE_URL:-postgresql://user:password@postgres-test:5432/testdb}
+      - LOG_LEVEL=warn
+      - ALLOWED_OPERATIONS=SELECT,INSERT,UPDATE,DELETE
+    depends_on:
+      - postgres-test
+    restart: "no"
+    networks:
+      - mcp-network-test
+
+  # PostgreSQL pour tests
+  postgres-test:
+    image: postgres:16-alpine
+    container_name: mcp-postgres-test
+    environment:
+      - POSTGRES_USER=user
+      - POSTGRES_PASSWORD=password
+      - POSTGRES_DB=testdb
+    ports:
+      - "5433:5432"
+    tmpfs:
+      - /var/lib/postgresql/data
+    restart: "no"
+    networks:
+      - mcp-network-test
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U user"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+
+  # Redis pour tests
+  redis-test:
+    image: redis:7-alpine
+    container_name: mcp-redis-test
+    ports:
+      - "6380:6379"
+    tmpfs:
+      - /data
+    restart: "no"
+    networks:
+      - mcp-network-test
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 2s
+      retries: 5
+
+networks:
+  mcp-network-test:
+    driver: bridge

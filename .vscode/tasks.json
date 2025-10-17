@@ -1,198 +1,60 @@
 {
   "version": "2.0.0",
   "tasks": [
-    // Build tasks
     {
       "label": "Build: All",
       "type": "shell",
-      "command": "npm run build",
+      "command": "make infra-build",
       "group": {
         "kind": "build",
         "isDefault": true
-      },
-      "problemMatcher": ["$tsc", "$eslint-stylish"],
-      "presentation": {
-        "reveal": "always",
-        "panel": "dedicated"
       }
     },
     {
-      "label": "Build: Docker Images",
+      "label": "Dev: Start",
       "type": "shell",
-      "command": "docker-compose build",
-      "group": "build",
-      "problemMatcher": [],
-      "presentation": {
-        "reveal": "always",
-        "panel": "dedicated"
-      }
+      "command": "make dev",
+      "group": "none"
     },
-    // Test tasks
+    {
+      "label": "Dev: Stop",
+      "type": "shell",
+      "command": "make dev-stop",
+      "group": "none"
+    },
     {
       "label": "Test: All",
       "type": "shell",
-      "command": "npm test",
+      "command": "make test",
       "group": {
         "kind": "test",
         "isDefault": true
-      },
-      "problemMatcher": ["$eslint-stylish"],
-      "presentation": {
-        "reveal": "always",
-        "panel": "dedicated"
       }
     },
     {
-      "label": "Test: Watch",
+      "label": "MCP: Create New Server",
       "type": "shell",
-      "command": "npm test -- --watch",
-      "group": "test",
-      "isBackground": true,
-      "problemMatcher": {
-        "owner": "jest",
-        "pattern": {
-          "regexp": "^.*$",
-          "file": 1,
-          "location": 2,
-          "message": 3
-        },
-        "background": {
-          "activeOnStart": true,
-          "beginsPattern": "^.*Test Suites:.*",
-          "endsPattern": "^.*Tests:.*"
-        }
-      }
+      "command": "make mcp-create NAME=${input:serverName}",
+      "group": "none"
     },
     {
-      "label": "Test: Python",
+      "label": "Format: All",
       "type": "shell",
-      "command": "pytest --cov=. --cov-report=term --cov-report=html",
-      "group": "test",
-      "problemMatcher": [],
-      "presentation": {
-        "reveal": "always"
-      }
-    },
-    // Lint tasks
-    {
-      "label": "Lint: All",
-      "type": "shell",
-      "command": "npm run lint",
-      "group": "none",
-      "problemMatcher": ["$eslint-stylish"]
+      "command": "make format",
+      "group": "none"
     },
     {
-      "label": "Lint: Fix",
+      "label": "Lint: Check",
       "type": "shell",
-      "command": "npm run lint:fix",
-      "group": "none",
-      "problemMatcher": ["$eslint-stylish"]
-    },
+      "command": "make lint",
+      "group": "none"
+    }
+  ],
+  "inputs": [
     {
-      "label": "Format: Check",
-      "type": "shell",
-      "command": "npm run format:check",
-      "group": "none",
-      "problemMatcher": []
-    },
-    {
-      "label": "Format: Fix",
-      "type": "shell",
-      "command": "npm run format",
-      "group": "none",
-      "problemMatcher": []
-    },
-    // Docker tasks
-    {
-      "label": "Docker: Start All Services",
-      "type": "shell",
-      "command": "docker-compose up -d",
-      "group": "none",
-      "problemMatcher": [],
-      "presentation": {
-        "reveal": "always"
-      }
-    },
-    {
-      "label": "Docker: Stop All Services",
-      "type": "shell",
-      "command": "docker-compose down",
-      "group": "none",
-      "problemMatcher": []
-    },
-    {
-      "label": "Docker: View Logs",
-      "type": "shell",
-      "command": "docker-compose logs -f",
-      "group": "none",
-      "isBackground": true,
-      "problemMatcher": []
-    },
-    {
-      "label": "Docker: Restart Services",
-      "type": "shell",
-      "command": "docker-compose down && docker-compose up -d --force-recreate",
-      "group": "none",
-      "problemMatcher": [],
-      "presentation": {
-        "reveal": "always"
-      }
-    },
-    // MCP Server tasks
-    {
-      "label": "MCP: Start Database Server",
-      "type": "shell",
-      "command": "docker-compose up -d mcp-database",
-      "group": "none",
-      "problemMatcher": []
-    },
-    {
-      "label": "MCP: Rebuild Database Server",
-      "type": "shell",
-      "command": "docker-compose build mcp-database && docker-compose up -d mcp-database",
-      "group": "none",
-      "problemMatcher": []
-    },
-    // Clean tasks
-    {
-      "label": "Clean: All",
-      "type": "shell",
-      "command": "npm run clean && docker-compose down -v",
-      "group": "none",
-      "problemMatcher": []
-    },
-    {
-      "label": "Clean: Node Modules",
-      "type": "shell",
-      "command": "rm -rf node_modules && npm install",
-      "group": "none",
-      "problemMatcher": []
-    },
-    {
-      "label": "Clean: Docker Volumes",
-      "type": "shell",
-      "command": "docker-compose down -v",
-      "group": "none",
-      "problemMatcher": []
-    },
-    // Git tasks
-    {
-      "label": "Git: Sync with Remote",
-      "type": "shell",
-      "command": "git fetch --all && git pull",
-      "group": "none",
-      "problemMatcher": []
-    },
-    // Development tasks
-    {
-      "label": "Dev: Setup Environment",
-      "type": "shell",
-      "command": "cp .env.example .env && npm install && docker-compose up -d",
-      "group": "none",
-      "problemMatcher": [],
-      "presentation": {
-        "reveal": "always"
-      }
+      "id": "serverName",
+      "type": "promptString",
+      "description": "Nom du nouveau serveur MCP"
     }
   ]
 }
