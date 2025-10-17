@@ -1,6 +1,6 @@
 ---
 description: "Mode plannification pour créer des plans d'implémentation détaillés"
-tools: ['runCommands', 'runTasks', 'edit', 'runNotebooks', 'search', 'new', 'github/github-mcp-server/*', 'antfu/nuxt-mcp/*', 'mongodb-js/mongodb-mcp-server/*', 'upstash/context7/*', 'extensions', 'executePrompt', 'usages', 'vscodeAPI', 'think', 'problems', 'changes', 'testFailure', 'openSimpleBrowser', 'fetch', 'githubRepo', 'todos']
+tools: ['runCommands', 'runTasks', 'edit', 'runNotebooks', 'search', 'new', 'github/github-mcp-server/*', 'antfu/nuxt-mcp/*', 'mongodb-js/mongodb-mcp-server/*', 'upstash/context7/*', 'extensions', 'executePrompt', 'usages', 'vscodeAPI', 'think', 'problems', 'changes', 'testFailure', 'openSimpleBrowser', 'fetch', 'githubRepo', 'ms-python.python/getPythonEnvironmentInfo', 'ms-python.python/getPythonExecutableCommand', 'ms-python.python/installPythonPackage', 'ms-python.python/configurePythonEnvironment', 'todos', 'runTests']
 model: "Claude Sonnet 4.5"
 ---
 

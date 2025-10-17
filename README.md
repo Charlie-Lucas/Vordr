@@ -1,5 +1,9 @@
 # 🚀 Template Projet GitHub Copilot - Configuration Ultime
 
+[![CI Status](https://github.com/<username>/<repo>/actions/workflows/ci.yml/badge.svg)](https://github.com/<username>/<repo>/actions/workflows/ci.yml)
+[![codecov](https://codecov.io/gh/<username>/<repo>/branch/main/graph/badge.svg)](https://codecov.io/gh/<username>/<repo>)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
+
 Template de projet optimisé pour tirer le maximum de **GitHub Copilot** et de toutes ses fonctionnalités avancées dans VS Code. Ce template inclut des instructions personnalisées, des prompts réutilisables, des modes de chat spécialisés, et une configuration complète pour les serveurs MCP (Model Context Protocol).
 
 ## ✨ Fonctionnalités
@@ -270,6 +274,58 @@ services:
     networks:
       - mcp-network
 ```
+
+## 🧪 Tests et CI/CD
+
+Ce projet inclut une infrastructure complète de tests automatisés via **GitHub Actions**.
+
+### Tests Disponibles
+
+- **Tests unitaires** : Serveurs MCP (Database, API Client)
+- **Tests d'intégration** : PostgreSQL + Redis + interactions services
+- **Tests d'infrastructure** : Docker Compose, configuration
+- **Tests de sécurité** : Scan Trivy des images Docker
+- **Tests de performance** : Benchmarks PostgreSQL et Redis
+
+### Exécution Locale
+
+```bash
+# Tous les tests
+make test
+
+# Tests unitaires seulement
+make test-unit
+
+# Tests d'intégration (nécessite Docker)
+make dev                    # Démarrer les services
+make test-integration       # Exécuter les tests
+
+# Tests avec couverture
+make test-coverage
+```
+
+### CI/CD GitHub Actions
+
+Le workflow `.github/workflows/ci.yml` s'exécute automatiquement :
+
+- ✅ **Push** vers `main`, `develop`, ou branches `migration/**`
+- ✅ **Pull Requests** vers `main` ou `develop`
+- ✅ **Déclenchement manuel** via GitHub UI
+
+**10 jobs exécutés** :
+
+1. **Validation** : Docker Compose, JSON, scripts
+2. **Linting** : Markdown, Prettier
+3. **Build** : Images Docker avec cache
+4. **Tests unitaires** : pytest avec coverage → Codecov
+5. **Tests infrastructure** : Configuration Docker
+6. **Tests intégration** : PostgreSQL + Redis
+7. **Tests scripts** : ShellCheck
+8. **Scan sécurité** : Trivy → GitHub Security
+9. **Validation docs** : Structure + liens
+10. **Rapport** : Résumé dans GitHub Actions
+
+📖 **Documentation complète** : [`tests/README.md`](tests/README.md)
 
 ## 🔐 Sécurité et Tokens
 
