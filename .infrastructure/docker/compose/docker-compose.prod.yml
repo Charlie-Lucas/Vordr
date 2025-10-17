@@ -1,28 +1,6 @@
 version: '3.8'
 
 services:
-  # Serveur MCP GitHub
-  mcp-github:
-    image: ghcr.io/github/github-mcp-server:latest
-    container_name: mcp-github-server-prod
-    ports:
-      - "3100:3100"
-    environment:
-      - GITHUB_TOKEN=${GITHUB_TOKEN}
-      - PORT=3100
-      - NODE_ENV=production
-    restart: always
-    networks:
-      - mcp-network-prod
-    deploy:
-      resources:
-        limits:
-          cpus: '0.5'
-          memory: 512M
-        reservations:
-          cpus: '0.25'
-          memory: 256M
-
   # Serveur MCP Database
   mcp-database:
     build:

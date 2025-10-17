@@ -56,12 +56,6 @@ mcp-database-rebuild: ## Reconstruire le serveur database
 	@docker compose -f $(COMPOSE_DEV) build mcp-database
 	@docker compose -f $(COMPOSE_DEV) up -d mcp-database
 
-mcp-github: ## Démarrer uniquement le serveur GitHub
-	@docker compose -f $(COMPOSE_DEV) up -d mcp-github
-
-mcp-github-logs: ## Voir les logs du serveur GitHub
-	@docker compose -f $(COMPOSE_DEV) logs -f mcp-github
-
 ##@ Infrastructure
 
 infra-up: ## Démarrer tous les services (dev)

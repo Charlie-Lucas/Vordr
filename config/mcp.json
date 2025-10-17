@@ -1,60 +1,88 @@
 {
   "$schema": "https://modelcontextprotocol.io/schema/mcp.json",
-  "inputs": [
-    {
-      "type": "promptString",
-      "id": "github-token",
-      "description": "GitHub Personal Access Token",
-      "password": true
-    },
-    {
-      "type": "promptString",
-      "id": "database-url",
-      "description": "Database Connection String",
-      "password": true
-    }
-  ],
-  "servers": {
-    "github": {
-      "type": "http",
-      "url": "http://localhost:3100",
-      "headers": {
-        "Authorization": "Bearer ${input:github-token}"
-      }
-    },
-    "filesystem": {
-      "type": "stdio",
-      "command": "npx",
-      "args": [
-        "-y",
-        "@modelcontextprotocol/server-filesystem",
-        "${workspaceFolder}"
-      ]
-    },
+  "mcpServers": {
     "database": {
       "type": "stdio",
       "command": "docker",
       "args": [
-        "run",
-        "--rm",
+        "exec",
         "-i",
-        "-e",
-        "DATABASE_URL=${input:database-url}",
-        "mcp-database-server:latest"
+        "mcp-database",
+        "python",
+        "src/server.py"
       ],
       "env": {
-        "LOG_LEVEL": "info"
+        "POSTGRES_HOST": "postgres",
+        "POSTGRES_PORT": "5432",
+        "POSTGRES_DB": "${input:postgres-db}",
+        "POSTGRES_USER": "${input:postgres-user}",
+        "POSTGRES_PASSWORD": "${input:postgres-password}",
+        "LOG_LEVEL": "INFO"
       }
     },
-    "git": {
+    "api-client": {
       "type": "stdio",
-      "command": "npx",
+      "command": "docker",
       "args": [
-        "-y",
-        "@modelcontextprotocol/server-git",
-        "--repository",
-        "${workspaceFolder}"
-      ]
+        "exec",
+        "-i",
+        "mcp-api-client",
+        "python",
+        "src/server.py"
+      ],
+      "env": {
+        "API_BASE_URL": "${input:api-base-url}",
+        "AUTH_TYPE": "${input:api-auth-type}",
+        "API_TOKEN": "${input:api-token}",
+        "ALLOWED_ENDPOINTS": "${input:api-allowed-endpoints}",
+        "RATE_LIMIT": "60",
+        "REQUEST_TIMEOUT": "30",
+        "LOG_LEVEL": "INFO"
+      }
     }
-  }
+  },
+  "inputs": [
+    {
+      "type": "promptString",
+      "id": "postgres-db",
+      "description": "PostgreSQL database name",
+      "default": "vordr_db"
+    },
+    {
+      "type": "promptString",
+      "id": "postgres-user",
+      "description": "PostgreSQL username",
+      "default": "vordr"
+    },
+    {
+      "type": "promptString",
+      "id": "postgres-password",
+      "description": "PostgreSQL password",
+      "password": true
+    },
+    {
+      "type": "promptString",
+      "id": "api-base-url",
+      "description": "API base URL",
+      "default": "https://api.example.com"
+    },
+    {
+      "type": "promptString",
+      "id": "api-auth-type",
+      "description": "API authentication type (none, bearer, basic, api_key)",
+      "default": "bearer"
+    },
+    {
+      "type": "promptString",
+      "id": "api-token",
+      "description": "API authentication token",
+      "password": true
+    },
+    {
+      "type": "promptString",
+      "id": "api-allowed-endpoints",
+      "description": "Comma-separated list of allowed endpoints (leave empty for all)",
+      "default": ""
+    }
+  ]
 }
