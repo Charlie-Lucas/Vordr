@@ -1,0 +1,341 @@
+name: CI - Tests & Validation
+
+on:
+  push:
+    branches: [main, develop, migration/**]
+  pull_request:
+    branches: [main, develop]
+  workflow_dispatch:
+
+env:
+  POSTGRES_USER: test_user
+  POSTGRES_PASSWORD: test_password
+  POSTGRES_DB: test_db
+  REDIS_PASSWORD: test_redis_password
+
+jobs:
+  # Job 1: Validation de la configuration
+  validate-config:
+    name: Validate Configuration Files
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Validate Docker Compose files
+        run: |
+          docker compose -f .infrastructure/docker/compose/docker-compose.dev.yml config > /dev/null
+          docker compose -f .infrastructure/docker/compose/docker-compose.test.yml config > /dev/null
+          docker compose -f .infrastructure/docker/compose/docker-compose.prod.yml config > /dev/null
+          echo "✅ All Docker Compose files are valid"
+
+      - name: Validate JSON files
+        run: |
+          sudo apt-get update && sudo apt-get install -y jq
+          jq empty config/mcp.json
+          jq empty .vscode/settings.json
+          jq empty .vscode/tasks.json
+          echo "✅ All JSON files are valid"
+
+      - name: Validate TypeScript config
+        run: |
+          jq empty config/typescript/tsconfig.base.json
+          echo "✅ TypeScript config is valid"
+
+      - name: Check scripts are executable
+        run: |
+          test -x scripts/setup.sh
+          test -x scripts/dev.sh
+          test -x scripts/create-mcp-server.sh
+          echo "✅ All scripts are executable"
+
+  # Job 2: Linting
+  lint:
+    name: Lint Code & Docs
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: |
+          npm install -g markdownlint-cli prettier
+
+      - name: Lint Markdown
+        run: |
+          markdownlint '**/*.md' --ignore node_modules || true
+
+      - name: Check Prettier formatting
+        run: |
+          prettier --check '**/*.{json,md,yml,yaml}' --ignore-path config/prettier/.prettierignore || true
+
+  # Job 3: Build Docker images
+  build-images:
+    name: Build Docker Images
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        service: [mcp-database, mcp-api-client]
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Cache Docker layers
+        uses: actions/cache@v3
+        with:
+          path: /tmp/.buildx-cache
+          key: ${{ runner.os }}-buildx-${{ matrix.service }}-${{ hashFiles(format('mcp-servers/{0}/**', matrix.service)) }}
+          restore-keys: |
+            ${{ runner.os }}-buildx-${{ matrix.service }}-
+
+      - name: Build ${{ matrix.service }}
+        run: |
+          docker build \
+            --cache-from=type=local,src=/tmp/.buildx-cache \
+            --cache-to=type=local,dest=/tmp/.buildx-cache-new \
+            -t ${{ matrix.service }}:test \
+            mcp-servers/${{ matrix.service }}
+
+      - name: Move cache
+        run: |
+          rm -rf /tmp/.buildx-cache
+          mv /tmp/.buildx-cache-new /tmp/.buildx-cache
+
+  # Job 4: Tests unitaires des serveurs MCP
+  test-mcp-servers:
+    name: Test MCP Servers
+    runs-on: ubuntu-latest
+    needs: [build-images]
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: 'pip'
+
+      - name: Install Python dependencies
+        run: |
+          pip install pytest pytest-cov pytest-asyncio
+          pip install -r mcp-servers/database/requirements.txt
+          pip install -r mcp-servers/api-client/requirements.txt
+
+      - name: Run MCP servers tests
+        run: |
+          pytest tests/mcp/ -v --cov=mcp-servers --cov-report=xml --cov-report=term
+
+      - name: Upload coverage to Codecov
+        uses: codecov/codecov-action@v4
+        with:
+          file: ./coverage.xml
+          flags: mcp-servers
+          fail_ci_if_error: false
+
+  # Job 5: Tests d'infrastructure
+  test-infrastructure:
+    name: Test Infrastructure
+    runs-on: ubuntu-latest
+    needs: [build-images]
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install test dependencies
+        run: |
+          pip install pytest
+
+      - name: Run infrastructure tests
+        run: |
+          pytest tests/infrastructure/ -v
+
+  # Job 6: Tests d'intégration (services complets)
+  integration-tests:
+    name: Integration Tests
+    runs-on: ubuntu-latest
+    needs: [build-images, test-mcp-servers]
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Create .env file
+        run: |
+          cat > .env << EOF
+          POSTGRES_USER=${{ env.POSTGRES_USER }}
+          POSTGRES_PASSWORD=${{ env.POSTGRES_PASSWORD }}
+          POSTGRES_DB=${{ env.POSTGRES_DB }}
+          REDIS_PASSWORD=${{ env.REDIS_PASSWORD }}
+          LOG_LEVEL=INFO
+          EOF
+
+      - name: Start services
+        run: |
+          docker compose -f .infrastructure/docker/compose/docker-compose.test.yml up -d
+          echo "⏳ Waiting for services to be healthy..."
+          sleep 30
+
+      - name: Check services health
+        run: |
+          docker compose -f .infrastructure/docker/compose/docker-compose.test.yml ps
+
+          # Vérifier PostgreSQL
+          docker compose -f .infrastructure/docker/compose/docker-compose.test.yml exec -T postgres pg_isready -U ${{ env.POSTGRES_USER }}
+
+          # Vérifier Redis
+          docker compose -f .infrastructure/docker/compose/docker-compose.test.yml exec -T redis redis-cli --no-auth-warning -a ${{ env.REDIS_PASSWORD }} ping
+
+      - name: Setup Python for integration tests
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install test dependencies
+        run: |
+          pip install pytest pytest-asyncio psycopg2-binary redis
+
+      - name: Run integration tests
+        run: |
+          pytest tests/integration/ -v
+        env:
+          DATABASE_URL: postgresql://${{ env.POSTGRES_USER }}:${{ env.POSTGRES_PASSWORD }}@localhost:5432/${{ env.POSTGRES_DB }}
+          REDIS_URL: redis://:${{ env.REDIS_PASSWORD }}@localhost:6379
+
+      - name: Show logs on failure
+        if: failure()
+        run: |
+          docker compose -f .infrastructure/docker/compose/docker-compose.test.yml logs
+
+      - name: Stop services
+        if: always()
+        run: |
+          docker compose -f .infrastructure/docker/compose/docker-compose.test.yml down -v
+
+  # Job 7: Tests des scripts
+  test-scripts:
+    name: Test Shell Scripts
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Install ShellCheck
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y shellcheck
+
+      - name: ShellCheck scripts
+        run: |
+          shellcheck scripts/*.sh
+
+      - name: Test setup.sh (dry-run)
+        run: |
+          # Simuler l'exécution sans installation réelle
+          bash -n scripts/setup.sh
+
+      - name: Test create-mcp-server.sh
+        run: |
+          # Tester la création d'un serveur
+          ./scripts/create-mcp-server.sh test-server
+          test -d mcp-servers/test-server
+          test -f mcp-servers/test-server/src/server.py
+          test -f mcp-servers/test-server/Dockerfile
+          test -f mcp-servers/test-server/requirements.txt
+          test -f mcp-servers/test-server/README.md
+          rm -rf mcp-servers/test-server
+
+  # Job 8: Sécurité - Scan des images Docker
+  security-scan:
+    name: Security Scan
+    runs-on: ubuntu-latest
+    needs: [build-images]
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Build images for scanning
+        run: |
+          docker build -t mcp-database:scan mcp-servers/database
+          docker build -t mcp-api-client:scan mcp-servers/api-client
+
+      - name: Run Trivy vulnerability scanner - database
+        uses: aquasecurity/trivy-action@master
+        with:
+          image-ref: 'mcp-database:scan'
+          format: 'sarif'
+          output: 'trivy-database.sarif'
+          severity: 'CRITICAL,HIGH'
+
+      - name: Run Trivy vulnerability scanner - api-client
+        uses: aquasecurity/trivy-action@master
+        with:
+          image-ref: 'mcp-api-client:scan'
+          format: 'sarif'
+          output: 'trivy-api-client.sarif'
+          severity: 'CRITICAL,HIGH'
+
+      - name: Upload Trivy results to GitHub Security
+        uses: github/codeql-action/upload-sarif@v3
+        if: always()
+        with:
+          sarif_file: '.'
+
+  # Job 9: Validation de la documentation
+  validate-docs:
+    name: Validate Documentation
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Check documentation structure
+        run: |
+          test -f docs/README.md
+          test -f docs/guides/01-getting-started.md
+          test -f docs/guides/02-customizing-instructions.md
+          test -f docs/guides/05-mcp-servers.md
+          test -f docs/guides/06-infrastructure.md
+          test -f docs/reference/makefile-commands.md
+          test -f docs/reference/environment-variables.md
+
+      - name: Check all links in documentation
+        uses: lycheeverse/lychee-action@v1
+        with:
+          args: --verbose --no-progress 'docs/**/*.md' 'README.md'
+          fail: false
+
+  # Job 10: Report final
+  report:
+    name: Test Report
+    runs-on: ubuntu-latest
+    needs: [validate-config, lint, test-mcp-servers, test-infrastructure, integration-tests, test-scripts, security-scan, validate-docs]
+    if: always()
+    steps:
+      - name: Generate summary
+        run: |
+          echo "## 🎯 CI Test Summary" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "| Job | Status |" >> $GITHUB_STEP_SUMMARY
+          echo "|-----|--------|" >> $GITHUB_STEP_SUMMARY
+          echo "| Configuration Validation | ${{ needs.validate-config.result }} |" >> $GITHUB_STEP_SUMMARY
+          echo "| Linting | ${{ needs.lint.result }} |" >> $GITHUB_STEP_SUMMARY
+          echo "| MCP Servers Tests | ${{ needs.test-mcp-servers.result }} |" >> $GITHUB_STEP_SUMMARY
+          echo "| Infrastructure Tests | ${{ needs.test-infrastructure.result }} |" >> $GITHUB_STEP_SUMMARY
+          echo "| Integration Tests | ${{ needs.integration-tests.result }} |" >> $GITHUB_STEP_SUMMARY
+          echo "| Scripts Tests | ${{ needs.test-scripts.result }} |" >> $GITHUB_STEP_SUMMARY
+          echo "| Security Scan | ${{ needs.security-scan.result }} |" >> $GITHUB_STEP_SUMMARY
+          echo "| Documentation Validation | ${{ needs.validate-docs.result }} |" >> $GITHUB_STEP_SUMMARY

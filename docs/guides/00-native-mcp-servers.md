@@ -75,7 +75,7 @@ Le framework Vordr se concentre sur les serveurs MCP qui **étendent** les capac
 
 ### 1. Database Server
 
-**Pourquoi personnalisé ?** 
+**Pourquoi personnalisé ?**
 - Accès à votre base de données PostgreSQL locale
 - Requêtes SQL sécurisées (SELECT uniquement)
 - Analyse de schéma
