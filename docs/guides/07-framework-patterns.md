@@ -92,7 +92,7 @@ mcp-servers/
 ```python
 def generate_copilot_stack(project_type: str) -> dict:
     """Generate complete Copilot configuration."""
-    
+
     # Layer 1: Base (universel)
     config = {
         "chatmodes": [
@@ -106,18 +106,18 @@ def generate_copilot_stack(project_type: str) -> dict:
             generate_prompt("code-review"),
         ]
     }
-    
+
     # Layer 2: Language-specific
     if "typescript" in detected_languages:
         config["instructions"].append(
             generate_instructions("typescript")
         )
-    
+
     if "python" in detected_languages:
         config["instructions"].append(
             generate_instructions("python")
         )
-    
+
     # Layer 3: Framework-specific
     if project_type == "nextjs":
         config["chatmodes"].append(
@@ -129,10 +129,10 @@ def generate_copilot_stack(project_type: str) -> dict:
         config["prompts"].append(
             generate_prompt("optimize-bundle")
         )
-    
+
     # Layer 4: Project customizations
     apply_customizations(config, user_preferences)
-    
+
     return config
 ```
 
@@ -187,13 +187,13 @@ project_type: "nextjs"
 def is_outdated(file_path: Path) -> bool:
     """Check if generated file is outdated."""
     frontmatter = parse_frontmatter(file_path)
-    
+
     if not frontmatter.get("generated_by"):
         return False  # Fichier manuel, ne pas régénérer
-    
+
     file_version = frontmatter.get("framework_version")
     current_version = FRAMEWORK_VERSION
-    
+
     return semver.compare(file_version, current_version) < 0
 ```
 
@@ -206,13 +206,13 @@ def is_outdated(file_path: Path) -> bool:
 ```python
 def detect_project_type(workspace: Path) -> ProjectType:
     """Auto-detect project type from workspace files."""
-    
+
     # Check package.json
     if (workspace / "package.json").exists():
         package = json.loads((workspace / "package.json").read_text())
-        deps = {**package.get("dependencies", {}), 
+        deps = {**package.get("dependencies", {}),
                 **package.get("devDependencies", {})}
-        
+
         if "next" in deps:
             return ProjectType.NEXTJS
         if "react" in deps:
@@ -221,24 +221,24 @@ def detect_project_type(workspace: Path) -> ProjectType:
             return ProjectType.VUE
         if "express" in deps:
             return ProjectType.EXPRESS
-    
+
     # Check Python files
     if (workspace / "pyproject.toml").exists():
         toml = tomli.loads((workspace / "pyproject.toml").read_text())
         deps = toml.get("project", {}).get("dependencies", [])
-        
+
         if any("fastapi" in d for d in deps):
             return ProjectType.FASTAPI
         if any("django" in d for d in deps):
             return ProjectType.DJANGO
-    
+
     # Check other languages
     if (workspace / "Cargo.toml").exists():
         return ProjectType.RUST
-    
+
     if (workspace / "go.mod").exists():
         return ProjectType.GO
-    
+
     return ProjectType.UNKNOWN
 ```
 
@@ -287,11 +287,11 @@ def detect_project_type(workspace: Path) -> ProjectType:
 def generate_copilot_stack(
     # Niveau 1: Pas de params
     project_type: Optional[str] = None,
-    
+
     # Niveau 2: Options simples
     force: bool = False,
     no_prompts: bool = False,
-    
+
     # Niveau 3: Configuration avancée
     chatmodes: Optional[list[str]] = None,
     languages: Optional[list[str]] = None,
@@ -301,11 +301,11 @@ def generate_copilot_stack(
     # Auto-detect si non fourni
     if project_type is None:
         project_type = detect_project_type()
-    
+
     # Defaults intelligents
     if chatmodes is None:
         chatmodes = default_chatmodes_for(project_type)
-    
+
     # [...]
 ```
 
@@ -337,24 +337,24 @@ See `docs/guides/07-framework-patterns.md#advanced-generation`
 @server.tool()
 async def full_ci_cycle() -> dict:
     """Run complete CI: lint → test → build → security."""
-    
+
     results = {}
-    
+
     # Composition séquentielle avec validation
     results["lint"] = await lint()
     if results["lint"]["status"] != "success":
         return early_exit("lint", results)
-    
+
     results["test"] = await test(coverage=True)
     if results["test"]["coverage"] < 80:
         results["warning"] = "Coverage below 80%"
-    
+
     results["build"] = await build()
     if results["build"]["status"] != "success":
         return early_exit("build", results)
-    
+
     results["security"] = await security_scan()
-    
+
     return {
         "status": "success",
         "duration": sum_durations(results),
@@ -364,7 +364,7 @@ async def full_ci_cycle() -> dict:
 @server.tool()
 async def deploy_with_checks(env: str) -> dict:
     """Deploy only if all checks pass."""
-    
+
     # Composition avec préconditions
     ci_result = await full_ci_cycle()
     if ci_result["status"] != "success":
@@ -373,7 +373,7 @@ async def deploy_with_checks(env: str) -> dict:
             "reason": "CI checks failed",
             "details": ci_result
         }
-    
+
     # Déploiement seulement si CI OK
     return await deploy(environment=env)
 ```
@@ -416,11 +416,11 @@ async def deploy_with_checks(env: str) -> dict:
 @server.tool()
 async def build(target: str = "all") -> BuildResult:
     """Build the project with intelligent detection."""
-    
+
 @server.tool()
 async def clean(deep: bool = False) -> CleanResult:
     """Clean build artifacts."""
-    
+
 @server.tool()
 async def watch(targets: list[str] = ["all"]) -> WatchHandle:
     """Watch for changes and rebuild."""
@@ -436,7 +436,7 @@ async def test(
     watch: bool = False
 ) -> TestResult:
     """Run tests with optional coverage."""
-    
+
 @server.tool()
 async def test_e2e(
     browser: str = "chromium",
@@ -451,11 +451,11 @@ async def test_e2e(
 @server.tool()
 async def lint(fix: bool = False) -> LintResult:
     """Lint code with optional auto-fix."""
-    
+
 @server.tool()
 async def format_code(check_only: bool = False) -> FormatResult:
     """Format code (Prettier, Black, etc.)."""
-    
+
 @server.tool()
 async def type_check() -> TypeCheckResult:
     """Run type checker (TypeScript, mypy)."""
@@ -470,7 +470,7 @@ async def deploy(
     dry_run: bool = False
 ) -> DeployResult:
     """Deploy to specified environment."""
-    
+
 @server.tool()
 async def rollback(
     environment: str,
@@ -489,7 +489,7 @@ async def scaffold_component(
     framework: Optional[str] = None
 ) -> ScaffoldResult:
     """Generate new component with tests."""
-    
+
 @server.tool()
 async def scaffold_test(
     file_path: str,
@@ -504,11 +504,11 @@ async def scaffold_test(
 @server.tool()
 async def analyze_dependencies() -> DependencyReport:
     """Analyze project dependencies."""
-    
+
 @server.tool()
 async def analyze_bundle() -> BundleReport:
     """Analyze bundle size and composition."""
-    
+
 @server.tool()
 async def analyze_coverage() -> CoverageReport:
     """Analyze test coverage."""
@@ -522,14 +522,14 @@ async def generate_copilot_stack(
     project_type: Optional[str] = None
 ) -> GenerationResult:
     """Generate Copilot configuration."""
-    
+
 @server.tool()
 async def add_chatmode(
     role: str,
     expertise: list[str]
 ) -> ChatmodeResult:
     """Add new chatmode."""
-    
+
 @server.tool()
 async def validate_copilot_config() -> ValidationResult:
     """Validate Copilot configuration."""
@@ -741,7 +741,7 @@ async def test_generate_copilot_stack():
         "generate_copilot_stack",
         {"project_type": "nextjs"}
     )
-    
+
     assert result["status"] == "success"
     assert "chatmodes" in result["generated"]
     assert result["generated"]["chatmodes"] >= 4
@@ -752,7 +752,7 @@ async def test_detect_project():
         "detect_project",
         {}
     )
-    
+
     assert result["project_type"] in [
         "nextjs", "react", "python", "rust", "go"
     ]
@@ -770,7 +770,7 @@ def test_generate_chatmode():
         role="database-optimizer",
         expertise=["Query optimization", "Indexing"]
     )
-    
+
     assert "# Mode Database Optimizer" in content
     assert "Query optimization" in content
     assert "---\n" in content  # Has frontmatter
