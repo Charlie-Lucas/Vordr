@@ -1,0 +1,57 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Vordr Export Schema",
+  "type": "object",
+  "required": ["model_id", "format", "file_path", "created_at"],
+  "properties": {
+    "_id": {
+      "type": "string",
+      "format": "objectid",
+      "description": "MongoDB ObjectId (auto-generated)"
+    },
+    "model_id": {
+      "type": "string",
+      "format": "objectid",
+      "description": "Reference to models collection"
+    },
+    "format": {
+      "type": "string",
+      "enum": ["step", "stl", "urdf", "obj", "dae"],
+      "description": "Export file format"
+    },
+    "file_path": {
+      "type": "string",
+      "description": "Absolute or relative path to exported file"
+    },
+    "file_size": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "File size in bytes"
+    },
+    "export_options": {
+      "type": "object",
+      "additionalProperties": true,
+      "description": "Options used during export",
+      "examples": [
+        {
+          "precision": 0.001,
+          "include_metadata": true,
+          "linear_deflection": 0.1
+        }
+      ]
+    },
+    "success": {
+      "type": "boolean",
+      "description": "Whether export was successful"
+    },
+    "error_message": {
+      "type": "string",
+      "description": "Error message if export failed"
+    },
+    "created_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Export timestamp"
+    }
+  }
+}

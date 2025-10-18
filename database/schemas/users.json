@@ -1,0 +1,66 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Vordr User Schema",
+  "type": "object",
+  "required": ["username", "email", "created_at"],
+  "properties": {
+    "_id": {
+      "type": "string",
+      "format": "objectid",
+      "description": "MongoDB ObjectId (auto-generated)"
+    },
+    "username": {
+      "type": "string",
+      "minLength": 3,
+      "maxLength": 30,
+      "pattern": "^[a-zA-Z0-9_-]+$",
+      "description": "Unique username (alphanumeric, underscore, hyphen)"
+    },
+    "email": {
+      "type": "string",
+      "format": "email",
+      "description": "Valid email address"
+    },
+    "password_hash": {
+      "type": "string",
+      "description": "Hashed password (bcrypt or similar)"
+    },
+    "role": {
+      "type": "string",
+      "enum": ["admin", "user", "viewer"],
+      "default": "user",
+      "description": "User role for access control"
+    },
+    "created_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "User account creation timestamp"
+    },
+    "last_login": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Last login timestamp"
+    },
+    "active": {
+      "type": "boolean",
+      "default": true,
+      "description": "Whether user account is active"
+    },
+    "profile": {
+      "type": "object",
+      "properties": {
+        "full_name": {
+          "type": "string"
+        },
+        "avatar_url": {
+          "type": "string",
+          "format": "uri"
+        },
+        "bio": {
+          "type": "string",
+          "maxLength": 500
+        }
+      }
+    }
+  }
+}

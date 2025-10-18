@@ -1,0 +1,117 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Vordr Model Schema",
+  "type": "object",
+  "required": ["name", "type", "parameters", "created_at"],
+  "properties": {
+    "_id": {
+      "type": "string",
+      "format": "objectid",
+      "description": "MongoDB ObjectId (auto-generated)"
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 100,
+      "description": "Unique model name",
+      "examples": ["servo_bracket_sg90", "motor_mount_nema17"]
+    },
+    "type": {
+      "type": "string",
+      "enum": [
+        "servo_bracket",
+        "motor_mount",
+        "wheel",
+        "spacer",
+        "mount_bracket",
+        "servo_horn",
+        "custom"
+      ],
+      "description": "Type of robotic part"
+    },
+    "parameters": {
+      "type": "object",
+      "description": "Parameters used to generate the model",
+      "additionalProperties": true,
+      "examples": [
+        {
+          "servo_type": "SG90",
+          "mount_hole_diameter": 3.0,
+          "wall_thickness": 2.0
+        }
+      ]
+    },
+    "physical_properties": {
+      "type": "object",
+      "properties": {
+        "mass": {
+          "type": "number",
+          "minimum": 0,
+          "description": "Mass in kg"
+        },
+        "volume": {
+          "type": "number",
+          "minimum": 0,
+          "description": "Volume in mm³"
+        },
+        "center_of_mass": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "minItems": 3,
+          "maxItems": 3,
+          "description": "Center of mass [x, y, z] in mm"
+        },
+        "inertia_tensor": {
+          "type": "array",
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            },
+            "minItems": 3,
+            "maxItems": 3
+          },
+          "minItems": 3,
+          "maxItems": 3,
+          "description": "3x3 inertia tensor"
+        }
+      }
+    },
+    "file_paths": {
+      "type": "object",
+      "properties": {
+        "step": {
+          "type": "string",
+          "description": "Path to STEP file"
+        },
+        "stl": {
+          "type": "string",
+          "description": "Path to STL file"
+        },
+        "urdf": {
+          "type": "string",
+          "description": "Path to URDF file"
+        }
+      }
+    },
+    "tags": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Tags for categorization and search"
+    },
+    "created_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Model creation timestamp"
+    },
+    "updated_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Last update timestamp"
+    }
+  }
+}

@@ -1,0 +1,100 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Vordr Simulation Schema",
+  "type": "object",
+  "required": ["model_id", "duration", "stable", "created_at"],
+  "properties": {
+    "_id": {
+      "type": "string",
+      "format": "objectid",
+      "description": "MongoDB ObjectId (auto-generated)"
+    },
+    "model_id": {
+      "type": "string",
+      "format": "objectid",
+      "description": "Reference to models collection"
+    },
+    "duration": {
+      "type": "number",
+      "minimum": 0,
+      "description": "Simulation duration in seconds"
+    },
+    "gravity": {
+      "type": "array",
+      "items": {
+        "type": "number"
+      },
+      "minItems": 3,
+      "maxItems": 3,
+      "default": [0.0, 0.0, -9.81],
+      "description": "Gravity vector [x, y, z] in m/s²"
+    },
+    "initial_position": {
+      "type": "array",
+      "items": {
+        "type": "number"
+      },
+      "minItems": 3,
+      "maxItems": 3,
+      "description": "Initial position [x, y, z] in meters"
+    },
+    "final_position": {
+      "type": "array",
+      "items": {
+        "type": "number"
+      },
+      "minItems": 3,
+      "maxItems": 3,
+      "description": "Final position after simulation"
+    },
+    "stable": {
+      "type": "boolean",
+      "description": "Whether the model remained stable"
+    },
+    "center_of_mass": {
+      "type": "array",
+      "items": {
+        "type": "number"
+      },
+      "minItems": 3,
+      "maxItems": 3,
+      "description": "Center of mass [x, y, z] in meters"
+    },
+    "collisions": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Number of collisions detected"
+    },
+    "metrics": {
+      "type": "object",
+      "additionalProperties": true,
+      "description": "Additional simulation metrics",
+      "properties": {
+        "max_velocity": {
+          "type": "number",
+          "description": "Maximum velocity reached (m/s)"
+        },
+        "max_acceleration": {
+          "type": "number",
+          "description": "Maximum acceleration (m/s²)"
+        },
+        "energy_dissipated": {
+          "type": "number",
+          "description": "Energy dissipated (Joules)"
+        },
+        "angular_velocity": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "description": "Angular velocity [x, y, z] (rad/s)"
+        }
+      }
+    },
+    "created_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Simulation execution timestamp"
+    }
+  }
+}
