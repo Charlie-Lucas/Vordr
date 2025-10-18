@@ -1,205 +1,133 @@
-.PHONY: help install dev test clean
-.DEFAULT_GOAL := help
+.PHONY: help build build-dev test shell clean run generate jupyter lint format check-format docker-up docker-down docker-logs
 
-# Configuration
-COMPOSE_DEV := .infrastructure/docker/compose/docker-compose.dev.yml
-COMPOSE_TEST := .infrastructure/docker/compose/docker-compose.test.yml
-COMPOSE_PROD := .infrastructure/docker/compose/docker-compose.prod.yml
+# Enable BuildKit for better caching and multi-stage builds
+export DOCKER_BUILDKIT=1
+export COMPOSE_DOCKER_CLI_BUILD=1
 
-# Couleurs pour l'aide
-BLUE := \033[0;34m
-GREEN := \033[0;32m
-YELLOW := \033[0;33m
-RESET := \033[0m
+# Colors for terminal output
+COLOR_RESET=\033[0m
+COLOR_BOLD=\033[1m
+COLOR_GREEN=\033[32m
+COLOR_YELLOW=\033[33m
+COLOR_BLUE=\033[34m
 
-##@ Général
-
-help: ## Afficher cette aide
-	@echo "$(BLUE)Vordr Framework - Commandes Disponibles$(RESET)"
+help: ## Show this help message
+	@echo "$(COLOR_BOLD)Vordr Robotics Modeling Pipeline$(COLOR_RESET)"
 	@echo ""
-	@awk 'BEGIN {FS = ":.*##"; printf "Usage: make $(GREEN)<target>$(RESET)\n"} /^[a-zA-Z_-]+:.*?##/ { printf "  $(GREEN)%-20s$(RESET) %s\n", $$1, $$2 } /^##@/ { printf "\n$(BLUE)%s$(RESET)\n", substr($$0, 5) } ' $(MAKEFILE_LIST)
+	@echo "$(COLOR_GREEN)Available targets:$(COLOR_RESET)"
+	@grep -E '^[a-zA-Z_-]+:.*?## .*$$' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "  $(COLOR_BLUE)%-15s$(COLOR_RESET) %s\n", $$1, $$2}'
 
-install: ## Installer le projet (prérequis, dépendances, .env)
-	@./scripts/setup.sh
+# Docker commands (uses .infrastructure/)
+docker-up: ## Start all services
+	@echo "$(COLOR_GREEN)Starting services...$(COLOR_RESET)"
+	cd .infrastructure && docker compose up -d
 
-##@ Développement
+docker-down: ## Stop all services
+	@echo "$(COLOR_YELLOW)Stopping services...$(COLOR_RESET)"
+	cd .infrastructure && docker compose down
 
-dev: ## Démarrer l'environnement de développement
-	@./scripts/dev.sh dev
+docker-logs: ## View logs from all services
+	@echo "$(COLOR_BLUE)Showing logs...$(COLOR_RESET)"
+	cd .infrastructure && docker compose logs -f
 
-dev-logs: ## Afficher les logs de l'environnement de développement
-	@docker compose -f $(COMPOSE_DEV) logs -f
+build: ## Build production Docker image
+	@echo "$(COLOR_GREEN)Building production image...$(COLOR_RESET)"
+	cd .infrastructure && docker compose build app
 
-dev-stop: ## Arrêter l'environnement de développement
-	@docker compose -f $(COMPOSE_DEV) down
+build-dev: ## Build development Docker image
+	@echo "$(COLOR_GREEN)Building development image...$(COLOR_RESET)"
+	cd .infrastructure && docker compose build dev
 
-##@ MCP Servers
+build-all: ## Build all Docker images
+	@echo "$(COLOR_GREEN)Building all images...$(COLOR_RESET)"
+	cd .infrastructure && docker compose build
 
-mcp-list: ## Lister les serveurs MCP disponibles
-	@echo "$(BLUE)Available MCP Servers:$(RESET)"
-	@ls -1 mcp-servers/ | grep -v README | grep -v _template
+test: ## Run all tests in Docker
+	@echo "$(COLOR_GREEN)Running tests...$(COLOR_RESET)"
+	cd .infrastructure && docker compose run --rm test
 
-mcp-create: ## Créer un nouveau serveur MCP (usage: make mcp-create NAME=myserver)
-	@if [ -z "$(NAME)" ]; then \
-		echo "$(YELLOW)Usage: make mcp-create NAME=myserver$(RESET)"; \
-		exit 1; \
-	fi
-	@./scripts/create-mcp-server.sh $(NAME)
+test-unit: ## Run unit tests only
+	@echo "$(COLOR_GREEN)Running unit tests...$(COLOR_RESET)"
+	docker compose run --rm test pytest tests/unit/ -v
 
-mcp-database: ## Démarrer uniquement le serveur database
-	@docker compose -f $(COMPOSE_DEV) up -d mcp-database postgres
+test-integration: ## Run integration tests
+	@echo "$(COLOR_GREEN)Running integration tests...$(COLOR_RESET)"
+	docker compose run --rm test pytest tests/integration/ -v
 
-mcp-database-logs: ## Voir les logs du serveur database
-	@docker compose -f $(COMPOSE_DEV) logs -f mcp-database
+test-simulation: ## Run physics simulation tests
+	@echo "$(COLOR_GREEN)Running simulation tests...$(COLOR_RESET)"
+	docker compose run --rm test pytest tests/simulation/ -v
 
-mcp-database-rebuild: ## Reconstruire le serveur database
-	@docker compose -f $(COMPOSE_DEV) build mcp-database
-	@docker compose -f $(COMPOSE_DEV) up -d mcp-database
+test-property: ## Run property-based tests
+	@echo "$(COLOR_GREEN)Running property-based tests...$(COLOR_RESET)"
+	docker compose run --rm test pytest tests/property/ -v --hypothesis-show-statistics
 
-##@ Infrastructure
+shell: ## Start interactive development shell
+	@echo "$(COLOR_GREEN)Starting development shell...$(COLOR_RESET)"
+	docker compose run --rm dev
 
-infra-up: ## Démarrer tous les services (dev)
-	@docker compose -f $(COMPOSE_DEV) up -d
+run: ## Run the application
+	@echo "$(COLOR_GREEN)Running application...$(COLOR_RESET)"
+	docker compose up app
 
-infra-down: ## Arrêter tous les services
-	@docker compose -f $(COMPOSE_DEV) down
+generate: ## Generate robot models
+	@echo "$(COLOR_GREEN)Generating robot models...$(COLOR_RESET)"
+	docker compose run --rm generate
 
-infra-restart: ## Redémarrer tous les services
-	@docker compose -f $(COMPOSE_DEV) down
-	@docker compose -f $(COMPOSE_DEV) up -d --force-recreate
+jupyter: ## Start Jupyter Lab server
+	@echo "$(COLOR_GREEN)Starting Jupyter Lab...$(COLOR_RESET)"
+	@echo "$(COLOR_YELLOW)Access at: http://localhost:8888$(COLOR_RESET)"
+	docker compose up jupyter
 
-infra-logs: ## Afficher les logs de tous les services
-	@docker compose -f $(COMPOSE_DEV) logs -f
+lint: ## Run code linting
+	@echo "$(COLOR_GREEN)Running linters...$(COLOR_RESET)"
+	docker compose run --rm dev ruff check src/ tests/
 
-infra-ps: ## Afficher l'état des services
-	@docker compose -f $(COMPOSE_DEV) ps
+format: ## Format code with black
+	@echo "$(COLOR_GREEN)Formatting code...$(COLOR_RESET)"
+	docker compose run --rm dev black src/ tests/
 
-infra-build: ## Reconstruire toutes les images Docker
-	@docker compose -f $(COMPOSE_DEV) build
+check-format: ## Check code formatting
+	@echo "$(COLOR_GREEN)Checking code format...$(COLOR_RESET)"
+	docker compose run --rm dev black --check src/ tests/
 
-infra-rebuild: ## Reconstruire et redémarrer tous les services
-	@docker compose -f $(COMPOSE_DEV) build
-	@docker compose -f $(COMPOSE_DEV) down
-	@docker compose -f $(COMPOSE_DEV) up -d --force-recreate
+type-check: ## Run type checking with mypy
+	@echo "$(COLOR_GREEN)Running type checks...$(COLOR_RESET)"
+	docker compose run --rm dev mypy src/
 
-##@ Tests
+clean: ## Clean up Docker containers and volumes
+	@echo "$(COLOR_YELLOW)Cleaning up...$(COLOR_RESET)"
+	docker compose down -v
+	rm -rf artifacts/*.stl artifacts/*.urdf htmlcov/ .coverage .pytest_cache/
 
-test: ## Exécuter tous les tests
-	@echo "$(BLUE)Running tests...$(RESET)"
-	@docker compose -f $(COMPOSE_TEST) up --abort-on-container-exit
-	@docker compose -f $(COMPOSE_TEST) down
+clean-all: clean ## Clean everything including images
+	@echo "$(COLOR_YELLOW)Removing all images...$(COLOR_RESET)"
+	docker compose down --rmi all -v
 
-test-unit: ## Exécuter les tests unitaires
-	@pytest tests/ -v --ignore=tests/integration
+install-local: ## Install dependencies locally (alternative to Docker)
+	@echo "$(COLOR_GREEN)Installing dependencies locally...$(COLOR_RESET)"
+	python -m pip install --upgrade pip setuptools wheel
+	pip install -r requirements.txt
 
-test-integration: ## Exécuter les tests d'intégration
-	@pytest tests/integration/ -v
+ci-test: ## Run tests for CI/CD (with coverage report)
+	@echo "$(COLOR_GREEN)Running CI tests...$(COLOR_RESET)"
+	docker compose run --rm test pytest tests/ -v --cov=src --cov-report=xml --cov-report=term
 
-test-mcp: ## Tester les serveurs MCP
-	@pytest tests/mcp/ -v
+validate: ## Validate generated models
+	@echo "$(COLOR_GREEN)Validating models...$(COLOR_RESET)"
+	docker compose run --rm app python scripts/validate_models.py artifacts/
 
-test-watch: ## Exécuter les tests en mode watch
-	@pytest tests/ --watch
+up: ## Start all services
+	docker compose up -d
 
-test-coverage: ## Générer un rapport de couverture de code
-	@pytest --cov=mcp-servers --cov-report=html --cov-report=term
+down: ## Stop all services
+	docker compose down
 
-##@ Linting & Formatting
+logs: ## Show logs from all services
+	docker compose logs -f
 
-lint: ## Vérifier le code (linting)
-	@echo "$(BLUE)Linting code...$(RESET)"
-	@markdownlint '**/*.md' --ignore node_modules || true
-	@echo "$(GREEN)✓ Linting complete$(RESET)"
+ps: ## Show running containers
+	docker compose ps
 
-lint-fix: ## Corriger automatiquement les problèmes de linting
-	@echo "$(BLUE)Fixing lint issues...$(RESET)"
-	@markdownlint '**/*.md' --ignore node_modules --fix || true
-	@echo "$(GREEN)✓ Linting fixes applied$(RESET)"
-
-format: ## Formater le code (Prettier)
-	@echo "$(BLUE)Formatting code...$(RESET)"
-	@prettier --write '**/*.{json,md,yml,yaml}' --ignore-path config/prettier/.prettierignore
-	@echo "$(GREEN)✓ Formatting complete$(RESET)"
-
-format-check: ## Vérifier le formatage du code
-	@prettier --check '**/*.{json,md,yml,yaml}' --ignore-path config/prettier/.prettierignore
-
-##@ Nettoyage
-
-clean: ## Nettoyer les fichiers temporaires et caches
-	@echo "$(BLUE)Cleaning temporary files...$(RESET)"
-	@find . -type d -name "__pycache__" -exec rm -rf {} + 2>/dev/null || true
-	@find . -type f -name "*.pyc" -delete 2>/dev/null || true
-	@find . -type d -name ".pytest_cache" -exec rm -rf {} + 2>/dev/null || true
-	@find . -type d -name "htmlcov" -exec rm -rf {} + 2>/dev/null || true
-	@rm -rf .coverage 2>/dev/null || true
-	@echo "$(GREEN)✓ Cleanup complete$(RESET)"
-
-clean-docker: ## Nettoyer les volumes Docker
-	@echo "$(YELLOW)⚠️  This will remove all Docker volumes$(RESET)"
-	@docker compose -f $(COMPOSE_DEV) down -v
-
-clean-all: clean clean-docker ## Nettoyage complet (fichiers + Docker)
-
-##@ Documentation
-
-docs-serve: ## Démarrer un serveur pour la documentation (si mkdocs disponible)
-	@if command -v mkdocs &> /dev/null; then \
-		mkdocs serve; \
-	else \
-		echo "$(YELLOW)mkdocs not installed. Install with: pip install mkdocs$(RESET)"; \
-	fi
-
-docs-build: ## Construire la documentation statique
-	@if command -v mkdocs &> /dev/null; then \
-		mkdocs build; \
-	else \
-		echo "$(YELLOW)mkdocs not installed. Install with: pip install mkdocs$(RESET)"; \
-	fi
-
-##@ Production
-
-prod-build: ## Construire pour la production
-	@docker compose -f $(COMPOSE_PROD) build
-
-prod-up: ## Démarrer l'environnement de production
-	@docker compose -f $(COMPOSE_PROD) up -d
-
-prod-down: ## Arrêter l'environnement de production
-	@docker compose -f $(COMPOSE_PROD) down
-
-prod-logs: ## Afficher les logs de production
-	@docker compose -f $(COMPOSE_PROD) logs -f
-
-##@ Utilitaires
-
-validate-config: ## Valider les fichiers de configuration
-	@echo "$(BLUE)Validating configuration files...$(RESET)"
-	@docker compose -f $(COMPOSE_DEV) config > /dev/null && echo "$(GREEN)✓ Dev compose file valid$(RESET)"
-	@docker compose -f $(COMPOSE_TEST) config > /dev/null && echo "$(GREEN)✓ Test compose file valid$(RESET)"
-	@docker compose -f $(COMPOSE_PROD) config > /dev/null && echo "$(GREEN)✓ Prod compose file valid$(RESET)"
-	@python -m json.tool config/mcp.json > /dev/null && echo "$(GREEN)✓ mcp.json valid$(RESET)"
-
-backup: ## Créer une sauvegarde du projet
-	@echo "$(BLUE)Creating backup...$(RESET)"
-	@tar -czf vordr-backup-$$(date +%Y%m%d-%H%M%S).tar.gz \
-		--exclude='.git' \
-		--exclude='node_modules' \
-		--exclude='__pycache__' \
-		--exclude='.pytest_cache' \
-		--exclude='htmlcov' \
-		.
-	@echo "$(GREEN)✓ Backup created$(RESET)"
-
-status: ## Afficher le statut du projet
-	@echo "$(BLUE)Project Status$(RESET)"
-	@echo ""
-	@echo "$(GREEN)Docker Services:$(RESET)"
-	@docker compose -f $(COMPOSE_DEV) ps 2>/dev/null || echo "  Not running"
-	@echo ""
-	@echo "$(GREEN)MCP Servers:$(RESET)"
-	@ls -1 mcp-servers/ | grep -v README | grep -v _template | sed 's/^/  - /'
-	@echo ""
-	@echo "$(GREEN)Configuration:$(RESET)"
-	@test -f .env && echo "  ✓ .env exists" || echo "  ✗ .env missing (run: make install)"
-	@test -f config/mcp.json && echo "  ✓ mcp.json exists" || echo "  ✗ mcp.json missing"
+rebuild: clean build-all ## Clean and rebuild everything
+	@echo "$(COLOR_GREEN)Rebuild complete!$(COLOR_RESET)"

@@ -1,0 +1,22 @@
+<?xml version="1.0" ?>
+<robot name="servo_horn">
+  <link name="servo_horn">
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="meshes/servo_horn.stl"/>
+      </geometry>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="meshes/servo_horn.stl"/>
+      </geometry>
+    </collision>
+    <inertial>
+      <origin xyz="0.000000 -0.000000 0.001500" rpy="0 0 0"/>
+      <mass value="0.000897"/>
+      <inertia ixx="0.000000001" iyy="0.000000001" izz="0.000000001" ixy="0.000000000" ixz="0.000000000" iyz="0.000000000"/>
+    </inertial>
+  </link>
+</robot>

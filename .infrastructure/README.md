@@ -1,71 +1,147 @@
-# Infrastructure
+# Infrastructure - Vordr
 
-Ce dossier contient toute l'infrastructure et l'orchestration du framework Vordr.
+Configuration Docker, docker-compose et CI/CD pour le projet Vordr.
 
-## Structure
+## Services
 
-```text
-.infrastructure/
-├── docker/              # Configuration Docker
-│   ├── compose/         # Docker Compose par environnement
-│   │   ├── docker-compose.dev.yml
-│   │   ├── docker-compose.test.yml
-│   │   └── docker-compose.prod.yml
-│   └── base/            # Images Docker de base réutilisables
-│       ├── node.Dockerfile
-│       └── python.Dockerfile
-├── kubernetes/          # Configurations Kubernetes (optionnel)
-│   ├── deployments/
-│   └── services/
-└── monitoring/          # Configuration monitoring/observabilité
-```
+### backend-3d
+API Python pour génération de modèles 3D.
 
-## Utilisation
+- **Port** : 8000
+- **Image** : Dockerfile.backend
+- **Volumes** :
+  - `../backend-3d/src:/app/src` - Code source
+  - `../artifacts:/app/artifacts` - Modèles générés
 
-### Docker Compose
+### frontend
+Interface utilisateur Nuxt/Vite (à configurer).
 
-Pour démarrer l'environnement de développement :
+- **Port** : 3000
+- **Image** : Dockerfile.frontend (à créer)
+- **Volumes** :
+  - `../frontend/src:/app/src` - Code source
 
-```bash
-make dev
-# ou
-docker compose -f .infrastructure/docker/compose/docker-compose.dev.yml up -d
-```
+### mongodb
+Base de données pour métadonnées et historique.
 
-Pour les tests :
+- **Port** : 27017
+- **Image** : mongo:7.0
+- **Volumes** :
+  - `mongodb_data:/data/db` - Données persistantes
+  - `../database/init:/docker-entrypoint-initdb.d` - Init scripts
 
-```bash
-docker compose -f .infrastructure/docker/compose/docker-compose.test.yml up -d
-```
+## Commands
 
-Pour la production :
+### Development
 
 ```bash
-docker compose -f .infrastructure/docker/compose/docker-compose.prod.yml up -d
+# Démarrer tous les services
+docker compose up -d
+
+# Démarrer service spécifique
+docker compose up -d backend-3d
+
+# Voir les logs
+docker compose logs -f
+
+# Logs d'un service spécifique
+docker compose logs -f backend-3d
+
+# Shell dans un container
+docker compose exec backend-3d bash
+
+# Arrêter tous les services
+docker compose down
+
+# Arrêter et supprimer volumes
+docker compose down -v
 ```
 
-### Images Docker de Base
+### Building
 
-Les Dockerfiles dans `base/` fournissent des images réutilisables pour :
+```bash
+# Rebuild tous les services
+docker compose build
 
-- **node.Dockerfile** : Image Node.js optimisée
-- **python.Dockerfile** : Image Python optimisée
+# Rebuild service spécifique
+docker compose build backend-3d
 
-Utilisez-les dans vos propres Dockerfiles :
-
-```dockerfile
-FROM vordr-base-node:latest
-# ou
-FROM vordr-base-python:latest
+# Rebuild sans cache
+docker compose build --no-cache
 ```
 
-## Personnalisation
+### Testing
 
-1. **Ajouter des services** : Modifier les docker-compose.*.yml
-2. **Créer des images custom** : Ajouter des Dockerfiles dans `base/`
-3. **Configuration K8s** : Ajouter manifests dans `kubernetes/`
+```bash
+# Run tests dans container
+docker compose exec backend-3d pytest
 
-## Références
+# Run tests avec coverage
+docker compose exec backend-3d pytest --cov=src
+```
 
-- [Docker Compose Documentation](https://docs.docker.com/compose/)
-- [Kubernetes Documentation](https://kubernetes.io/docs/)
+## Configuration Files
+
+### Dockerfile.backend
+Multi-stage build pour backend Python :
+- Stage 1 : Dependencies
+- Stage 2 : Development (avec tools)
+- Stage 3 : Testing
+- Stage 4 : Production (optimisé)
+
+### Dockerfile.frontend (à créer)
+Build Vite/Nuxt avec Node.js
+
+### docker-compose.yml
+Orchestration des services pour development
+
+### docker-compose.prod.yml (à créer)
+Configuration production avec :
+- nginx reverse proxy
+- Let's Encrypt SSL
+- Resource limits
+- Health checks
+
+## Environment Variables
+
+Créer `.env` à la racine :
+
+```env
+# Backend
+BACKEND_PORT=8000
+PYTHON_ENV=development
+
+# Frontend
+FRONTEND_PORT=3000
+VITE_API_URL=http://localhost:8000
+
+# MongoDB
+MONGO_HOST=mongodb
+MONGO_PORT=27017
+MONGO_DB=vordr
+MONGO_USER=vordr_user
+MONGO_PASSWORD=change_me_in_production
+```
+
+## CI/CD
+
+GitHub Actions workflows (à configurer) :
+- `.github/workflows/backend-tests.yml` - Tests backend
+- `.github/workflows/frontend-tests.yml` - Tests frontend
+- `.github/workflows/docker-build.yml` - Build images
+- `.github/workflows/deploy.yml` - Déploiement
+
+## Security
+
+- ✅ Non-root user dans containers
+- ✅ Read-only filesystem où possible
+- ⚠️ Authentification MongoDB à configurer
+- ⚠️ Secrets via environment variables
+- ⚠️ HTTPS en production (nginx + Let's Encrypt)
+
+## Monitoring (à venir)
+
+- Healthchecks pour tous services
+- Prometheus metrics
+- Grafana dashboards
+- Log aggregation (ELK ou Loki)

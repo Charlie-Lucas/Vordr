@@ -1,0 +1,76 @@
+{
+  "folders": [
+    {
+      "name": "Vordr Project",
+      "path": "."
+    }
+  ],
+  "settings": {
+    "github.copilot.chat.experimental.chatParticipantAddressing": true,
+    "github.copilot.chat.experimental.codeGeneration.instructions": true,
+    "mcp.servers.archon.enabled": true,
+    "python.envFile": "${workspaceFolder}/.env",
+    "python.testing.pytestEnabled": true,
+    "python.testing.pytestArgs": [
+      "tests",
+      "--verbose"
+    ],
+    "files.watcherExclude": {
+      "**/node_modules/**": true,
+      "**/.git/**": true,
+      "**/artifacts/**": true,
+      "**/__pycache__/**": true,
+      "**/.pytest_cache/**": true
+    }
+  },
+  "extensions": {
+    "recommendations": [
+      "ms-python.python",
+      "ms-python.pylance",
+      "ms-toolsai.jupyter", 
+      "github.vscode-pull-request-github",
+      "github.copilot",
+      "github.copilot-chat",
+      "ms-vscode.vscode-json",
+      "ms-vscode.vscode-websearchforcopilot"
+    ]
+  },
+  "tasks": {
+    "version": "2.0.0",
+    "tasks": [
+      {
+        "label": "Validate Tools Configuration",
+        "type": "shell",
+        "command": "python3",
+        "args": [
+          ".github/scripts/standardize_tools.py"
+        ],
+        "group": "build",
+        "presentation": {
+          "echo": true,
+          "reveal": "always",
+          "focus": false,
+          "panel": "shared"
+        },
+        "problemMatcher": []
+      },
+      {
+        "label": "Run Tests",
+        "type": "shell", 
+        "command": "python3",
+        "args": [
+          "-m", "pytest",
+          "tests/",
+          "-v"
+        ],
+        "group": "test",
+        "presentation": {
+          "echo": true,
+          "reveal": "always", 
+          "focus": false,
+          "panel": "shared"
+        }
+      }
+    ]
+  }
+}

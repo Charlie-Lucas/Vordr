@@ -1,174 +1,165 @@
-# Instructions GitHub Copilot - Vordr
+# Vordr - GitHub Copilot Instructions
 
-Template de projet optimisé pour GitHub Copilot avec MCP (Model Context Protocol). Ces instructions s'appliquent automatiquement à toutes les interactions dans ce workspace.
+**Vordr : Plateforme de génération paramétrique de modèles 3D et simulation robotique.**
 
-## Architecture du Projet
-
-Ce projet est un **template/framework pour développeurs** qui fournit:
-
-- **Instructions contextuelles** dans `.github/instructions/` (TypeScript, Python, Testing)
-- **Prompts réutilisables** dans `.github/prompts/` (generate-tests, code-review, generate-docs, refactor-code)
-- **Chat modes spécialisés** dans `.github/chatmodes/` (Architect, Planner, Debugger)
-- **Serveurs MCP personnalisés** dans `mcp-servers/` pour étendre les capacités IA
-
-### Structure des Fichiers d'Extension Copilot
-
-Tous les fichiers de configuration Copilot utilisent un **frontmatter YAML** avec métadonnées:
-
-```markdown
 ---
-applyTo: "**/*.ts,**/*.tsx" # Instructions
-description: "Description" # Tous types
-mode: "agent" # Prompts
-tools: ["codebase", "edit"] # Prompts/Chatmodes
-model: "Claude Sonnet 4" # Chatmodes
+
+## Système Multi-Agents
+
+Ce projet utilise **Archon MCP** pour gestion de projets, tâches et knowledge base, coordonné avec **13 chatmodes spécialisés**.
+
+📄 **Instructions principales** : `.github/instructions/archon-multi-agent-system.instructions.md`
+
 ---
+
+## Quick Start
+
+### Pour Tous Les Chatmodes
+
+1. **Récupérer tâche** : `find_tasks(filter_by: "assignee", filter_value: "mon-chatmode")`
+2. **Marquer en cours** : `manage_task("update", { status: "doing" })`
+3. **Enrichir** si vague
+4. **Créer tâches autonomes** si découvertes (SANS attendre permission)
+5. **Rechercher** : `rag_search_knowledge_base({ query: "2-3 keywords" })`
+6. **Implémenter** + tests + docs
+7. **Valider** : tests, linter, critères acceptation
+8. **Terminer** : `manage_task("update", { status: "review", metadata })`
+
+### Cycle Complet
+
+```
+todo → doing → review → done
 ```
 
-**Convention de nommage**:
+**Règle** : UN SEUL task "doing" par chatmode.
 
-- Instructions: `*.instructions.md`
-- Prompts: `*.prompt.md`
-- Chat modes: `*.chatmode.md`
+---
 
-## Configuration MCP (Model Context Protocol)
+## Chatmodes Disponibles
 
-### Architecture MCP
+| Chatmode | Usage |
+|----------|-------|
+| `@project-manager` | Orchestration, décomposition requêtes complexes |
+| `@meta` | Configuration VS Code, workspace |
+| `@copilot` | Chatmodes, instructions, prompts |
+| `@frontend` | Vite, Nuxt, Vue, TypeScript UI |
+| `@backend` | FastAPI, MongoDB, Python API |
+| `@devops` | Docker, CI/CD, infrastructure |
+| `@3d-modeling` | CadQuery, CAD, URDF modèles 3D |
+| `@robotics` | PyBullet, simulation, kinematics |
+| `@testing-simulation` | Tests, validation, benchmarks |
+| `@documentation` | Technical writing, guides |
+| `@git` | Git operations, commits |
+| `@debug` | Root cause analysis, debugging |
+| `@code-janitor` | Tech debt cleanup, refactoring |
 
-Le fichier `mcp.json` définit les serveurs MCP disponibles:
+---
 
-- **Type http**: Serveurs REST dockerisés (ex: GitHub server sur port 3100)
-- **Type stdio**: Serveurs npm exécutés localement (ex: filesystem, git)
-- **Type stdio/docker**: Serveurs Python conteneurisés (ex: database server)
+## Architecture Vordr
 
-### Développement de Serveurs MCP Personnalisés
+### Stack Technique
 
-Lors de la création d'un nouveau serveur MCP dans `mcp-servers/`:
+**Frontend** :
+- Nuxt 3 (Vue 3 + TypeScript)
+- TailwindCSS pour styling
+- Vite pour build
 
-1. **Structure Python recommandée** (voir `mcp-servers/database/server.py`):
+**Backend** :
+- FastAPI (Python)
+- MongoDB pour storage
+- PyBullet pour simulation
 
-   ```python
-   from mcp import Server, Tool
-   from mcp.server.stdio import stdio_server
+**3D Modeling** :
+- CadQuery pour génération paramétrique
+- Export : STEP, URDF, STL
 
-   class MyMCPServer:
-       def __init__(self):
-           self.server = Server("my-server-name")
-   ```
+**Infrastructure** :
+- Docker + Docker Compose
+- CI/CD : GitHub Actions
 
-2. **Sécurité critique**: Toujours valider et restreindre les opérations sensibles
+### Structure Projet
 
-   - Exemple: Le database server n'autorise que les requêtes SELECT
-   - Toujours utiliser des paramètres bindés, jamais de concaténation SQL
-
-3. **Gestion des erreurs**: Retourner des objets structurés avec `status` + `error`/`data`
-
-   ```python
-   return {"data": result, "status": "success"}
-   # ou
-   return {"error": str(e), "status": "error"}
-   ```
-
-4. **Configuration Docker**:
-   - Dockerfile dans le répertoire du serveur
-   - Variables d'environnement via `docker-compose.yml`
-   - Utiliser le réseau `mcp-network` pour la communication inter-services
-
-### Variables d'Environnement MCP
-
-Le `mcp.json` utilise des **input prompts** sécurisés:
-
-```json
-"inputs": [
-  {
-    "type": "promptString",
-    "id": "github-token",
-    "password": true  // Masque la saisie
-  }
-]
+```
+Vordr/
+├── src/
+│   ├── modeling/        # CadQuery models paramétriques
+│   ├── simulation/      # PyBullet simulations
+│   ├── export/          # Export formats (STEP, URDF, STL)
+│   └── validation/      # Validation modèles
+├── artifacts/           # Modèles générés
+├── tests/               # Tests unitaires et intégration
+└── scripts/             # Scripts utilitaires
 ```
 
-Référencés avec `${input:github-token}` dans les configurations serveur.
+---
 
-## Workflow de Développement
+## Règles Importantes
 
-### Démarrage Rapide
+### Comportement Autonome
 
-```bash
-# Copier les variables d'environnement
-cp .env.example .env
+- ✅ Enrichir demandes vagues AVANT de commencer
+- ✅ Créer tâches de suivi IMMÉDIATEMENT (sans attendre)
+- ✅ Documenter décisions PENDANT implémentation
+- ✅ Signaler blockers DÈS que détectés
+- ✅ Queries RAG courtes (2-5 keywords)
 
-# Démarrer les serveurs MCP (optionnel)
-docker-compose up -d
+### Qualité
 
-# Vérifier les services
-docker-compose ps
-```
+- ✅ Tests avant commit (>80% coverage)
+- ✅ Linter sans erreurs
+- ✅ Documentation à jour
+- ✅ Valider critères acceptation
 
-### Commandes Docker Importantes
+### Coordination
 
-- `docker-compose logs -f [service]` - Déboguer un serveur MCP
-- `docker-compose down && docker-compose up -d --force-recreate` - Redémarrer proprement
-- `docker-compose build mcp-database` - Reconstruire un serveur spécifique
+- ✅ Déléguer aux bons chatmodes
+- ✅ Utiliser metadata pour communication
+- ✅ Un seul task "doing" à la fois
+- ✅ Ne jamais sauter d'étapes statuts
 
-### Ajout de Nouvelles Fonctionnalités Copilot
+---
 
-**Nouvelle instruction langage**:
+## Standards Projet
 
-1. Créer `.github/instructions/[language].instructions.md`
-2. Définir `applyTo` avec glob pattern précis
-3. Référencer les standards existants dans `copilot-instructions.md`
+### Python
+- Python 3.12+
+- Type hints obligatoires
+- Docstrings (Google style)
+- Black formatter
+- Ruff linter
 
-**Nouveau prompt**:
+### TypeScript
+- Strict mode
+- ESLint + Prettier
+- Composables pattern (Nuxt)
 
-1. Créer `.github/prompts/[task].prompt.md`
-2. Spécifier `mode: "agent"` pour accès tools
-3. Documenter les outils utilisés dans `tools: []`
+### Git
+- Commits conventionnels (`feat:`, `fix:`, `docs:`, etc.)
+- Branches : `feature/`, `bugfix/`, `refactor/`
 
-**Nouveau chat mode**:
+### Tests
+- Unit tests : pytest (Python), Vitest (TypeScript)
+- Coverage >80%
+- Integration tests pour API
 
-1. Créer `.github/chatmodes/[role].chatmode.md`
-2. Lister explicitement les tools VS Code disponibles
-3. Définir l'expertise et l'approche méthodique
+---
 
-### Configuration VS Code Requise
+## Ressources
 
-Vérifier que `.vscode/settings.json` contient:
+**Documentation** :
+- Instructions complètes : `.github/instructions/archon-multi-agent-system.instructions.md`
+- Index patterns : `.github/instructions/pattern-index.md`
+- Patterns détaillés : `.github/instructions/patterns/`
 
-```json
-"github.copilot.chat.codeGeneration.useInstructionFiles": true,
-"chat.promptFiles": true,
-"chat.mcp.access": "all",
-"chat.mcp.autostart": true
-```
+**Prompts** :
+- Templates : `.github/prompts/`
+- Exemple : `.github/prompts/login-feature-example.prompt.md`
 
-## Standards de Code
+**Archon MCP** :
+- Tools disponibles : `find_tasks`, `manage_task`, `find_documents`, `rag_search_*`
+- Status flow : `todo → doing → review → done`
 
-### Nommage
+---
 
-- Fichiers template Copilot: `kebab-case.[type].md`
-- Variables/fonctions: `camelCase`
-- Classes: `PascalCase`
-- Constantes: `UPPER_SNAKE_CASE`
-
-### Documentation
-
-- Documenter le "pourquoi" plus que le "quoi" dans les instructions
-- Inclure des exemples de code concrets tirés du projet
-- Pour les serveurs MCP: documenter les tools exposés et leur usage
-
-### Sécurité MCP
-
-- Ne JAMAIS exposer de tokens dans le code ou les logs
-- Utiliser `password: true` pour les inputs sensibles
-- Valider toutes les entrées utilisateur côté serveur
-- Restreindre les opérations à leur minimum nécessaire (principe du moindre privilège)
-
-## Ressources du Projet
-
-- **README.md** - Documentation complète et exemples d'utilisation
-- **QUICKSTART.md** - Guide de démarrage en 5 minutes
-- **CONTRIBUTING.md** - Guide de contribution et conventions
-- `.github/instructions/` - Instructions contextuelles par technologie
-- `.github/prompts/` - Prompts slash commands (`/generate-tests`, etc.)
-- `.github/chatmodes/` - Modes spécialisés (Architect, Planner, Debugger)
+**Commencer** → Lire `.github/instructions/archon-multi-agent-system.instructions.md`  
+**Questions** → Consulter `.github/instructions/pattern-index.md` pour navigation

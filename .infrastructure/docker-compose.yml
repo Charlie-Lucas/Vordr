@@ -1,0 +1,81 @@
+version: '3.8'
+
+services:
+  # Development environment with mounted source code
+  dev:
+    build:
+      context: ../backend-3d
+      target: development
+      dockerfile: ../.infrastructure/Dockerfile.backend
+    container_name: vordr-dev
+    volumes:
+      - ../backend-3d:/home/robotics/app
+      - vordr-cache:/home/robotics/.cache
+    environment:
+      - PYTHONUNBUFFERED=1
+      - PYBULLET_RENDERING=DIRECT
+    stdin_open: true
+    tty: true
+    command: /bin/bash
+
+  # Production runtime
+  app:
+    build:
+      context: ../backend-3d
+      target: output
+      dockerfile: ../.infrastructure/Dockerfile.backend
+    container_name: vordr-app
+    volumes:
+      - ../artifacts:/home/robotics/app/artifacts
+    environment:
+      - PYTHONUNBUFFERED=1
+      - PYBULLET_RENDERING=DIRECT
+
+  # Testing environment
+  test:
+    build:
+      context: ../backend-3d
+      target: test
+      dockerfile: ../.infrastructure/Dockerfile.backend
+    container_name: vordr-test
+    volumes:
+      - ../backend-3d:/home/robotics/app
+      - ../backend-3d/coverage:/home/robotics/app/htmlcov
+    environment:
+      - PYTHONUNBUFFERED=1
+      - PYBULLET_RENDERING=DIRECT
+    command: pytest tests/ -v --cov=src --cov-report=html --cov-report=term-missing
+
+  # Model generation service
+  generate:
+    build:
+      context: ../backend-3d
+      target: output
+      dockerfile: ../.infrastructure/Dockerfile.backend
+    container_name: vordr-generate
+    volumes:
+      - ../artifacts:/home/robotics/app/artifacts
+    environment:
+      - PYTHONUNBUFFERED=1
+    command: python ../scripts/generate_all_models.py --output artifacts/
+
+  # Interactive Jupyter environment
+  jupyter:
+    build:
+      context: ../backend-3d
+      target: development
+      dockerfile: ../.infrastructure/Dockerfile.backend
+    container_name: vordr-jupyter
+    ports:
+      - "8888:8888"
+    volumes:
+      - ../backend-3d:/home/robotics/app
+      - vordr-cache:/home/robotics/.cache
+    environment:
+      - PYTHONUNBUFFERED=1
+      - JUPYTER_ENABLE_LAB=yes
+    command: jupyter lab --ip=0.0.0.0 --port=8888 --no-browser --allow-root
+
+volumes:
+  vordr-cache:
+    driver: local

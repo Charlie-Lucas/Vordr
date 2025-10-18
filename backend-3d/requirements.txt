@@ -1,0 +1,31 @@
+# Core 3D Modeling
+cadquery-ocp>=7.7.0
+cadquery>=2.4.0
+
+# Physics Simulation
+pybullet>=3.2.5
+
+# Geometry Processing
+trimesh[easy]>=4.0.0
+
+# Testing Framework
+pytest>=7.4.0
+hypothesis>=6.82.0
+pytest-cov>=4.1.0
+
+# URDF Processing
+# urdfpy>=0.0.22  # DISABLED: Python 3.11 compatibility issue with collections.Mapping
+# Alternative: Use custom URDF parser or wait for urdfpy update
+
+# Additional Dependencies
+numpy>=1.24.0
+scipy>=1.10.0
+matplotlib>=3.6.0
+
+# Development Tools
+black>=23.0.0
+ruff>=0.0.280
+mypy>=1.5.0
+
+# File I/O
+pathlib-mate>=1.0.0

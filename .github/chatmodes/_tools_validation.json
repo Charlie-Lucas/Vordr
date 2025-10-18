@@ -1,0 +1,83 @@
+{
+  "tool_sets": {
+    "essential": [
+      "edit",
+      "search",
+      "new",
+      "runCommands",
+      "executePrompt",
+      "think",
+      "usages",
+      "vscodeAPI"
+    ],
+    "archon": [
+      "archon/*"
+    ],
+    "development": [
+      "runNotebooks",
+      "runTasks",
+      "problems",
+      "changes",
+      "testFailure"
+    ],
+    "python": [
+      "ms-python.python/getPythonEnvironmentInfo",
+      "ms-python.python/getPythonExecutableCommand",
+      "ms-python.python/installPythonPackage",
+      "ms-python.python/configurePythonEnvironment"
+    ],
+    "github": [
+      "github/github-mcp-server/*",
+      "github.vscode-pull-request-github/copilotCodingAgent",
+      "github.vscode-pull-request-github/activePullRequest",
+      "github.vscode-pull-request-github/openPullRequest"
+    ],
+    "web": [
+      "openSimpleBrowser",
+      "fetch",
+      "githubRepo",
+      "ms-vscode.vscode-websearchforcopilot/websearch",
+      "extensions"
+    ]
+  },
+  "chatmode_mappings": {
+    "project-manager.chatmode.md": [
+      "essential",
+      "archon",
+      "github"
+    ],
+    "3d-modeling-expert.chatmode.md": [
+      "essential",
+      "archon",
+      "development",
+      "python",
+      "github",
+      "web"
+    ],
+    "testing-simulation-expert.chatmode.md": [
+      "essential",
+      "archon",
+      "development",
+      "python",
+      "github",
+      "web"
+    ],
+    "robotics-expert.chatmode.md": [
+      "essential",
+      "archon",
+      "development",
+      "python",
+      "github",
+      "web"
+    ],
+    "archon-expert.chatmode.md": [
+      "essential",
+      "archon",
+      "development",
+      "python",
+      "github",
+      "web"
+    ]
+  },
+  "last_updated": "2025-10-17T20:45:00Z"
+}
