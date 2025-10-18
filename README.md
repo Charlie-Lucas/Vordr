@@ -1,318 +1,634 @@
-# Vordr - Plateforme de Génération 3D Robotique# 🚀 Vordr - GitHub Copilot + Archon Integration# 🚀 Vordr - GitHub Copilot + Archon Integration
+# Vordr - Plateforme de Génération 3D Robotique# Vordr - Plateforme de Génération 3D Robotique# 🚀 Vordr - GitHub Copilot + Archon Integration# 🚀 Vordr - GitHub Copilot + Archon Integration
 
 
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 
+[![Python 3.11+](https://img.shields.io/badge/python-3.11+-blue.svg)](https://www.python.org/downloads/)
+
+[![Docker](https://img.shields.io/badge/docker-required-blue.svg)](https://www.docker.com/)[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
+
+[![MongoDB](https://img.shields.io/badge/mongodb-7.0-green.svg)](https://www.mongodb.com/)
+
 [![Python 3.12+](https://img.shields.io/badge/python-3.12+-blue.svg)](https://www.python.org/downloads/)
+
+**Génération paramétrique de modèles 3D robotiques avec simulation physique intégrée.**
 
 [![Docker](https://img.shields.io/badge/docker-required-blue.svg)](https://www.docker.com/)[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 
-
-
-**Génération paramétrique de modèles 3D robotiques avec simulation physique.**
-
-
-
----Template GitHub ultra-optimisé pour maximiser la synergie entre **GitHub Copilot** et **[Archon](https://github.com/coleam00/Archon)** - le système de knowledge base et task management pour développeurs.Template GitHub ultra-optimisé pour maximiser la synergie entre **GitHub Copilot** et **[Archon](https://github.com/coleam00/Archon)** - le système de knowledge base et task management pour développeurs.
+---
 
 
 
 ## 📋 Vue d'Ensemble
 
+**Génération paramétrique de modèles 3D robotiques avec simulation physique.**
+
+Vordr est une plateforme complète pour :
+
+- 🎨 **Génération CAD** : Modèles 3D paramétriques avec CadQuery
+
+- 🤖 **Simulation physique** : Tests PyBullet headless
+
+- 📦 **Export multi-formats** : STEP, STL, URDF---Template GitHub ultra-optimisé pour maximiser la synergie entre **GitHub Copilot** et **[Archon](https://github.com/coleam00/Archon)** - le système de knowledge base et task management pour développeurs.Template GitHub ultra-optimisé pour maximiser la synergie entre **GitHub Copilot** et **[Archon](https://github.com/coleam00/Archon)** - le système de knowledge base et task management pour développeurs.
+
+- 💾 **Gestion centralisée** : MongoDB + API FastAPI
+
+- 🎯 **Interface moderne** : Nuxt 3 + Three.js
 
 
-Vordr est une plateforme complète pour la génération paramétrique de modèles 3D robotiques. Elle combine CadQuery pour la génération CAD, PyBullet pour la simulation physique, et une architecture moderne multi-app.> **Philosophie** : Développement guidé par la connaissance et les tâches, avec IA contextuelle maximale.> **Philosophie** : Développement guidé par la connaissance et les tâches, avec IA contextuelle maximale.
+
+---## 📋 Vue d'Ensemble
+
+
+
+## 🚀 Quick Start
+
+
+
+### PrérequisVordr est une plateforme complète pour la génération paramétrique de modèles 3D robotiques. Elle combine CadQuery pour la génération CAD, PyBullet pour la simulation physique, et une architecture moderne multi-app.> **Philosophie** : Développement guidé par la connaissance et les tâches, avec IA contextuelle maximale.> **Philosophie** : Développement guidé par la connaissance et les tâches, avec IA contextuelle maximale.
+
+
+
+- Docker & Docker Compose
+
+- Git
+
+## 🏗️ Architecture
+
+### Installation
+
+
+
+```bash
+
+# Cloner le repository```## ✨ Qu'est-ce que Vordr ?## ✨ Fonctionnalités
+
+git clone https://github.com/Charlie-Lucas/Vordr.git
+
+cd VordrVordr/
+
+
+
+# Configurer l'environnement├── backend-3d/         # Service génération 3D (Python, CadQuery, PyBullet)
+
+cp .env.example .env
+
+# Éditer .env avec vos credentials├── frontend/           # Interface utilisateur (Nuxt 3, Vue 3, Three.js)
+
+
+
+# Lancer les services├── database/           # Configuration MongoDB**Vordr** résout le problème de la **déconnexion entre les outils** :### 🎯 Instructions Personnalisées
+
+cd .infrastructure
+
+docker compose up -d├── .infrastructure/    # Docker, CI/CD
+
+
+
+# Vérifier le statut├── docs/              # Documentation complète- **Instructions globales** : Appliquées automatiquement à tous les chats
+
+docker compose ps
+
+```├── artifacts/         # Modèles générés
+
+
+
+### Accès aux services└── scripts/           # Scripts utilitaires- ❌ **Avant** : Copilot sans contexte métier + documentation dispersée + tâches non synchronisées- **Instructions spécifiques** : Par langage (TypeScript, Python, etc.) avec patterns `applyTo`
+
+
+
+- **MongoDB**: `localhost:27017````
+
+- **Mongo Express** (dev): `localhost:8081`
+
+- **Backend API** (futur): `localhost:8000`- ✅ **Avec Vordr** : Copilot enrichi par Archon + knowledge base centralisée + développement task-driven- **Instructions contextuelles** : Testing, documentation, sécurité
+
+- **Frontend** (futur): `localhost:3000`
+
+### Services
+
+---
 
 
 
 ## 🏗️ Architecture
 
-
-
-```## ✨ Qu'est-ce que Vordr ?## ✨ Fonctionnalités
-
-Vordr/
-
-├── backend-3d/         # Service génération 3D (Python, CadQuery, PyBullet)
-
-├── frontend/           # Interface utilisateur (Nuxt 3, Vue 3, Three.js)
-
-├── database/           # Configuration MongoDB**Vordr** résout le problème de la **déconnexion entre les outils** :### 🎯 Instructions Personnalisées
-
-├── .infrastructure/    # Docker, CI/CD
-
-├── docs/              # Documentation complète- **Instructions globales** : Appliquées automatiquement à tous les chats
-
-├── artifacts/         # Modèles générés
-
-└── scripts/           # Scripts utilitaires- ❌ **Avant** : Copilot sans contexte métier + documentation dispersée + tâches non synchronisées- **Instructions spécifiques** : Par langage (TypeScript, Python, etc.) avec patterns `applyTo`
+- **backend-3d** - API REST FastAPI pour génération de modèles (port 8000)
 
 ```
 
-- ✅ **Avec Vordr** : Copilot enrichi par Archon + knowledge base centralisée + développement task-driven- **Instructions contextuelles** : Testing, documentation, sécurité
+Vordr/- **frontend** - Interface utilisateur Nuxt 3 (port 3000) *à venir*### Architecture Simple### 📝 Prompts Réutilisables
 
-### Services
+├── backend-3d/          # Service génération 3D
+
+│   ├── src/- **mongodb** - Base de données pour métadonnées (port 27017) *à venir*
+
+│   │   ├── modeling/    # CadQuery models
+
+│   │   ├── simulation/  # PyBullet simulation- `/generate-tests` - Génération complète de tests
+
+│   │   ├── export/      # Format conversion
+
+│   │   └── validation/  # Model validation## 🚀 Quick Start
+
+│   └── tests/           # Tests unitaires
+
+│```- `/code-review` - Revue de code constructive
+
+├── frontend/            # Interface utilisateur (futur)
+
+│   ├── components/      # Vue components### Prerequisites
+
+│   ├── composables/     # Vue composables
+
+│   └── pages/           # Nuxt pagesArchon (Knowledge + Tasks) ←→ GitHub Copilot (Code Generation)- `/generate-docs` - Documentation automatique
+
+│
+
+├── database/            # MongoDB configuration- Docker & Docker Compose
+
+│   ├── init/            # Init scripts
+
+│   └── schemas/         # JSON schemas- Python 3.12+ (pour développement local)                ↑- `/refactor-code` - Refactoring intelligent
+
+│
+
+├── .infrastructure/     # Docker & deployment- Node.js 18+ (pour frontend, à venir)
+
+│   ├── docker-compose.yml
+
+│   ├── Dockerfile.backend        Vordr Template (Configuration Optimale)
+
+│   └── README.md
+
+│### Installation
+
+├── docs/                # Documentation
+
+│   ├── architecture.md  # System design```### 💭 Chat Modes Spécialisés
+
+│   ├── api.md          # API reference
+
+│   ├── development.md  # Dev guide```bash
+
+│   ├── deployment.md   # Production guide
+
+│   ├── security.md     # Security practices# Cloner le repository- **Architect** - Conception d'architecture logicielle
+
+│   └── disaster-recovery.md  # DR runbook
+
+│git clone https://github.com/yourusername/vordr.git
+
+├── artifacts/           # Generated models
+
+│   └── [model_name]/    # STEP, STL, URDF, meshescd vordr## 🎯 Fonctionnalités- **Planner** - Création de plans d'implémentation
+
+│
+
+└── scripts/             # Utility scripts
+
+    ├── backup_*.sh      # Backup scripts
+
+    ├── restore_*.sh     # Restore scripts# Démarrer les services Docker- **Debugger** - Résolution de bugs méthodique
+
+    └── validate_*.py    # Validation
+
+```make docker-up
 
 
 
-- **backend-3d** - API REST FastAPI pour génération de modèles (port 8000)
-
-- **frontend** - Interface utilisateur Nuxt 3 (port 3000) *à venir*### Architecture Simple### 📝 Prompts Réutilisables
-
-- **mongodb** - Base de données pour métadonnées (port 27017) *à venir*
-
-- `/generate-tests` - Génération complète de tests
-
-## 🚀 Quick Start
-
-```- `/code-review` - Revue de code constructive
-
-### Prerequisites
-
-Archon (Knowledge + Tasks) ←→ GitHub Copilot (Code Generation)- `/generate-docs` - Documentation automatique
-
-- Docker & Docker Compose
-
-- Python 3.12+ (pour développement local)                ↑- `/refactor-code` - Refactoring intelligent
-
-- Node.js 18+ (pour frontend, à venir)
-
-        Vordr Template (Configuration Optimale)
-
-### Installation
-
-```### 💭 Chat Modes Spécialisés
-
-```bash
-
-# Cloner le repository- **Architect** - Conception d'architecture logicielle
-
-git clone https://github.com/yourusername/vordr.git
-
-cd vordr## 🎯 Fonctionnalités- **Planner** - Création de plans d'implémentation
+### Technologies### Expert Archon Intelligent
 
 
 
-# Démarrer les services Docker- **Debugger** - Résolution de bugs méthodique
+| Component | Stack |# OU manuellement
 
-make docker-up
+|-----------|-------|
 
-### Expert Archon Intelligent
+| **Backend** | Python 3.11, FastAPI, CadQuery, PyBullet |cd .infrastructure### 🔧 Serveurs MCP
 
-# OU manuellement
+| **Frontend** | Nuxt 3, Vue 3, TypeScript, Three.js, TailwindCSS |
 
-cd .infrastructure### 🔧 Serveurs MCP
+| **Database** | MongoDB 7.0 |docker compose up -d
 
-docker compose up -d
+| **Infrastructure** | Docker, Docker Compose, GitHub Actions |
 
-```**Un seul chatmode** ultra-optimisé : `@archon-expert`- Configuration Docker pour serveurs MCP locaux
+| **3D Modeling** | CadQuery (Python CAD library) |```**Un seul chatmode** ultra-optimisé : `@archon-expert`- Configuration Docker pour serveurs MCP locaux
+
+| **Simulation** | PyBullet (headless physics engine) |
 
 
+
+---
 
 ### Development Local (Backend)- Exemple de serveur personnalisé (Database)
 
-
-
-```bash- ✅ **Knowledge-First Development** : Consulte automatiquement la base de connaissances Archon- Intégration GitHub, Git, FileSystem
-
-cd backend-3d
-
-- ✅ **Task-Driven Implementation** : Aligne le code avec les tâches métier actuelles
-
-# Créer environnement virtuel
-
-python -m venv .venv- ✅ **Context-Aware Generation** : Génère des configurations Copilot adaptées au projet## 📦 Installation
-
-source .venv/bin/activate  # Linux/Mac
-
-# .venv\Scripts\activate   # Windows- ✅ **Pattern Documentation** : Enrichit automatiquement la knowledge base
+## 📚 Documentation
 
 
 
-# Installer dépendances### 1. Cloner le Template
+| Document | Description |
 
-pip install -r requirements.txt
+|----------|-------------|```bash- ✅ **Knowledge-First Development** : Consulte automatiquement la base de connaissances Archon- Intégration GitHub, Git, FileSystem
 
-### Configuration Intelligente
+| [Architecture](docs/architecture.md) | System design and rationale |
 
-# Exécuter tests
+| [API Reference](docs/api.md) | API endpoints and schemas |cd backend-3d
 
-pytest tests/ -v```bash
+| [Development Guide](docs/development.md) | Setup and workflow |
+
+| [Deployment Guide](docs/deployment.md) | Production deployment |- ✅ **Task-Driven Implementation** : Aligne le code avec les tâches métier actuelles
+
+| [Security](docs/security.md) | Security practices and scanning |
+
+| [Disaster Recovery](docs/disaster-recovery.md) | Backup & DR procedures |# Créer environnement virtuel
 
 
+
+### Component READMEspython -m venv .venv- ✅ **Context-Aware Generation** : Génère des configurations Copilot adaptées au projet## 📦 Installation
+
+
+
+- [Backend](backend-3d/README.md) - Python backend setupsource .venv/bin/activate  # Linux/Mac
+
+- [Frontend](frontend/README.md) - Nuxt frontend guide (à venir)
+
+- [Infrastructure](.infrastructure/README.md) - Docker & deployment# .venv\Scripts\activate   # Windows- ✅ **Pattern Documentation** : Enrichit automatiquement la knowledge base
+
+
+
+---
+
+
+
+## 💡 Features# Installer dépendances### 1. Cloner le Template
+
+
+
+### ✅ Implémenté (Phase 1-2)pip install -r requirements.txt
+
+
+
+- [x] Architecture multi-app restructurée### Configuration Intelligente
+
+- [x] MongoDB database avec schemas et indexes
+
+- [x] Scripts backup/restore automatisés# Exécuter tests
+
+- [x] Security scanning (Trivy, CodeQL, Dependabot)
+
+- [x] Disaster recovery runbookpytest tests/ -v```bash
+
+- [x] CI/CD workflows (backend tests, Docker build, security)
+
+- [x] Génération modèles 3D (8 modèles robotiques)
+
+- [x] Export multi-formats (STEP, STL, URDF)
 
 # Lancer génération modèles- 📋 **Instructions Archon-First** : Workflow optimal avec knowledge base et tasksgit clone <your-repo-url>
 
+### 🔄 En Cours (Phase 3)
+
 python ../scripts/generate_all_models.py
 
-```- 🎯 **Prompts Contextuels** : `/generate-copilot-config`, `/setup-archon`cd <project-name>
+- [ ] Backend FastAPI REST API
 
+- [ ] Frontend Nuxt 3 UI```- 🎯 **Prompts Contextuels** : `/generate-copilot-config`, `/setup-archon`cd <project-name>
 
+- [ ] Simulation PyBullet intégrée
+
+- [ ] Monitoring stack (Prometheus + Grafana)
+
+- [ ] Production deployment config
 
 ## 🎨 Modèles Disponibles- 🔄 **Sync Parfaite** : Développement aligné avec business context```
 
-
-
-Vordr peut générer les modèles robotiques suivants :
+### 📅 Planifié (Phase 4+)
 
 
 
-| Modèle | Description | Paramètres Clés |## 🚀 Installation### 2. Installer les Dépendances
+- [ ] Tests d'intégration complets
 
-|--------|-------------|-----------------|
+- [ ] Staging environmentVordr peut générer les modèles robotiques suivants :
 
-| **robot_wheel** | Roue robotique avec rayons | diameter, width, spoke_count |
+- [ ] Performance optimizations
 
-| **motor_mount** | Support moteur DC | motor_diameter, mount_holes |
+- [ ] Advanced 3D features
 
-| **servo_bracket** | Support servo SG90 | servo_type, mounting_style |### 1. Utiliser ce Template```bash
 
-| **mount_bracket** | Équerre de montage | length, width, hole_diameter |
 
-| **servo_horn** | Trompette de servo | arm_count, length |# Si vous utilisez Node.js
+---| Modèle | Description | Paramètres Clés |## 🚀 Installation### 2. Installer les Dépendances
 
-| **spacer** | Entretoise cylindrique | diameter, height |
 
-```bashnpm install
 
-## 📦 Export Formats
+## 🔧 Development|--------|-------------|-----------------|
 
-# Créer nouveau projet depuis template
 
-- **STL** - Pour impression 3D
 
-- **STEP** - Pour CAD interchangegh repo create mon-projet --template Charlie-Lucas/Vordr# Si vous utilisez Python
+### Backend Development| **robot_wheel** | Roue robotique avec rayons | diameter, width, spoke_count |
 
-- **URDF** - Pour simulation robotique (avec propriétés physiques)
+
+
+```bash| **motor_mount** | Support moteur DC | motor_diameter, mount_holes |
+
+# Setup Python environment
+
+cd backend-3d| **servo_bracket** | Support servo SG90 | servo_type, mounting_style |### 1. Utiliser ce Template```bash
+
+python -m venv venv
+
+source venv/bin/activate  # or `venv\Scripts\activate` on Windows| **mount_bracket** | Équerre de montage | length, width, hole_diameter |
 
 pip install -r requirements.txt
 
-## 🧪 Tests
+| **servo_horn** | Trompette de servo | arm_count, length |# Si vous utilisez Node.js
+
+# Run tests
+
+pytest tests/ -v --cov=src| **spacer** | Entretoise cylindrique | diameter, height |
+
+
+
+# Validate models```bashnpm install
+
+python scripts/validate_models.py
+
+```## 📦 Export Formats
+
+
+
+### Infrastructure# Créer nouveau projet depuis template
+
+
+
+```bash- **STL** - Pour impression 3D
+
+# Start all services
+
+cd .infrastructure- **STEP** - Pour CAD interchangegh repo create mon-projet --template Charlie-Lucas/Vordr# Si vous utilisez Python
+
+docker compose up -d
+
+- **URDF** - Pour simulation robotique (avec propriétés physiques)
+
+# View logs
+
+docker compose logs -f mongodbpip install -r requirements.txt
+
+
+
+# Restart service## 🧪 Tests
+
+docker compose restart mongodb
 
 # Ou cloner directement```
 
-```bash
+# Stop all
+
+docker compose down```bash
+
+```
 
 # Tous les testsgit clone https://github.com/Charlie-Lucas/Vordr.git mon-projet
 
+### Backup & Restore
+
 make test
-
-cd mon-projet### 3. Configurer les Variables d'Environnement
-
-# Tests par catégorie
-
-make test-unit          # Tests unitaires```
-
-make test-integration   # Tests d'intégration
-
-make test-property      # Property-based tests (Hypothesis)```bash
-
-make test-simulation    # Tests simulation physique
-
-```### 2. Installer et Configurer Archoncp .env.example .env
-
-
-
-## 📚 Documentation# Éditer .env avec vos tokens et configurations
-
-
-
-### Guides Principaux```bash```
-
-
-
-- [Architecture](docs/architecture.md) - Vue d'ensemble système# Cloner et setup Archon (instance locale)
-
-- [API Documentation](docs/api.md) - Endpoints REST (à venir)
-
-- [Development Guide](docs/development.md) - Guide développement (à créer)git clone -b stable https://github.com/coleam00/archon.git### 4. Démarrer les Serveurs MCP (Optionnel)
-
-- [Deployment Guide](docs/deployment.md) - Guide déploiement (à créer)
-
-cd archon
-
-### Documentation par Application
 
 ```bash
 
+# Complete backupcd mon-projet### 3. Configurer les Variables d'Environnement
+
+./scripts/backup_complete.sh ./backups
+
+# Tests par catégorie
+
+# MongoDB only
+
+./scripts/backup_mongodb.sh ./backups/mongodbmake test-unit          # Tests unitaires```
+
+
+
+# Artifacts onlymake test-integration   # Tests d'intégration
+
+./scripts/backup_artifacts.sh ./artifacts ./backups/artifacts
+
+make test-property      # Property-based tests (Hypothesis)```bash
+
+# Restore MongoDB
+
+./scripts/restore_mongodb.sh ./backups/mongodb/20251018_123456make test-simulation    # Tests simulation physique
+
+
+
+# Restore artifacts```### 2. Installer et Configurer Archoncp .env.example .env
+
+./scripts/restore_artifacts.sh ./backups/artifacts/20251018_123456/artifacts.tar.gz
+
+```
+
+
+
+---## 📚 Documentation# Éditer .env avec vos tokens et configurations
+
+
+
+## 🧪 Testing
+
+
+
+```bash### Guides Principaux```bash```
+
+# Unit tests
+
+pytest tests/unit/ -v
+
+
+
+# Property-based tests- [Architecture](docs/architecture.md) - Vue d'ensemble système# Cloner et setup Archon (instance locale)
+
+pytest tests/property/ -v
+
+- [API Documentation](docs/api.md) - Endpoints REST (à venir)
+
+# Integration tests (requires Docker)
+
+pytest tests/integration/ -v- [Development Guide](docs/development.md) - Guide développement (à créer)git clone -b stable https://github.com/coleam00/archon.git### 4. Démarrer les Serveurs MCP (Optionnel)
+
+
+
+# Coverage report- [Deployment Guide](docs/deployment.md) - Guide déploiement (à créer)
+
+pytest --cov=src --cov-report=html
+
+open htmlcov/index.htmlcd archon
+
+```
+
+### Documentation par Application
+
+---
+
+```bash
+
+## 📦 Generated Models
+
 - [Backend 3D](backend-3d/README.md) - Service génération 3D
+
+Currently available in `artifacts/`:
 
 - [Frontend](frontend/README.md) - Interface utilisateur# Configuration (voir doc Archon)docker-compose up -d
 
-- [Database](database/README.md) - Configuration MongoDB
+- **Motor Mounts**: Standard & large motor mounts
 
-- [Infrastructure](.infrastructure/README.md) - Docker & CI/CDcp .env.example .env```
+- **Wheels**: Standard & robot wheels- [Database](database/README.md) - Configuration MongoDB
 
+- **Brackets**: Mount bracket & servo bracket (SG90)
 
-
-## 🛠️ Development# Éditer .env avec vos credentials Supabase
-
-
-
-### Makefile Commands### 5. Ouvrir dans VS Code
+- **Components**: Servo horn, spacer- [Infrastructure](.infrastructure/README.md) - Docker & CI/CDcp .env.example .env```
 
 
 
-```bash# Lancement
+Each model includes:
 
-# Docker
+- `.step` - STEP CAD file
 
-make docker-up          # Démarrer servicesdocker compose up --build -d```bash
+- `.stl` - STL mesh for 3D printing## 🛠️ Development# Éditer .env avec vos credentials Supabase
 
-make docker-down        # Arrêter services
+- `*.urdf` - URDF robot description
+
+- `meshes/` - Mesh files for simulation
+
+
+
+---### Makefile Commands### 5. Ouvrir dans VS Code
+
+
+
+## 🔒 Security
+
+
+
+Vordr implements multiple security layers:```bash# Lancement
+
+
+
+- **Container Scanning**: Trivy (daily)# Docker
+
+- **SAST**: CodeQL analysis (weekly)
+
+- **Dependency Updates**: Dependabot (automated)make docker-up          # Démarrer servicesdocker compose up --build -d```bash
+
+- **SBOM Generation**: Software Bill of Materials
+
+- **Secrets Management**: Environment variables + Docker secretsmake docker-down        # Arrêter services
+
+- **Backup & DR**: Automated backups, 1h RTO/RPO
 
 make docker-logs        # Voir logs```code .
 
+See [Security Documentation](docs/security.md) for details.
 
+
+
+---
 
 # Build```
 
+## 🤝 Contributing
+
 make build              # Build production image
 
-make build-dev          # Build development image### 3. Configuration Initiale
+1. Fork the repository
 
-make build-all          # Build toutes images
+2. Create a feature branch (`git checkout -b feature/amazing-feature`)make build-dev          # Build development image### 3. Configuration Initiale
+
+3. Commit your changes (`git commit -m 'feat: add amazing feature'`)
+
+4. Push to the branch (`git push origin feature/amazing-feature`)make build-all          # Build toutes images
+
+5. Open a Pull Request
 
 VS Code devrait automatiquement :
 
+### Commit Conventions
+
 # Tests
+
+Follow [Conventional Commits](https://www.conventionalcommits.org/):
 
 make test               # Tous tests```bash- Suggérer d'installer les extensions recommandées
 
-make test-unit          # Tests unitaires
+- `feat:` - New feature
 
-make test-integration   # Tests intégration# Dans VS Code avec votre projet- Activer les instructions Copilot
+- `fix:` - Bug fixmake test-unit          # Tests unitaires
 
+- `docs:` - Documentation only
 
+- `style:` - Code style changesmake test-integration   # Tests intégration# Dans VS Code avec votre projet- Activer les instructions Copilot
+
+- `refactor:` - Code refactoring
+
+- `test:` - Add tests
+
+- `chore:` - Maintenance tasks
 
 # Code Quality# 1. Reload Window pour charger la config Copilot- Détecter les prompts et chat modes
 
+---
+
 make lint               # Linter
+
+## 📄 License
 
 make format             # FormatterCtrl+Shift+P → "Developer: Reload Window"
 
+This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
+
 make check-format       # Vérifier format
+
+---
 
 ```## 📁 Structure du Projet
 
+## 🙏 Acknowledgments
 
 
-### Structure de Développement# 2. Tester le chatmode
 
+- **CadQuery** - Python CAD library
 
+- **PyBullet** - Physics simulation### Structure de Développement# 2. Tester le chatmode
+
+- **FastAPI** - Modern Python web framework
+
+- **Nuxt 3** - Vue.js meta-framework
+
+- **MongoDB** - NoSQL database
 
 ```bash@archon-expert Hello! Can you help me setup this project optimally?```
 
+---
+
 # Backend
+
+## 📞 Support
 
 cd backend-3d.
 
-pytest tests/           # Exécuter tests
+- **Documentation**: See [docs/](docs/) directory
+
+- **Issues**: [GitHub Issues](https://github.com/Charlie-Lucas/Vordr/issues)pytest tests/           # Exécuter tests
+
+- **Discussions**: [GitHub Discussions](https://github.com/Charlie-Lucas/Vordr/discussions)
 
 ruff check src/         # Linter# 3. Générer config adaptée à votre projet├── .github/
 
+---
+
 black src/              # Formatter
+
+**Made with ❤️ for the robotics community**
 
 /generate-copilot-config│   ├── copilot-instructions.md        # Instructions globales
 
