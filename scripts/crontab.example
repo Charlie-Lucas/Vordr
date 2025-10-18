@@ -1,0 +1,63 @@
+# Crontab Configuration for Vordr Backups
+
+# This file contains cron schedules for automated backups
+# Install with: crontab -e
+# Then paste the relevant lines below
+
+# ============================================
+# Backup Schedules
+# ============================================
+
+# Daily MongoDB backup at 3 AM
+0 3 * * * cd /path/to/Vordr && ./scripts/backup_mongodb.sh ./backups/mongodb >> /var/log/vordr-backup.log 2>&1
+
+# Daily artifacts backup at 3:30 AM
+30 3 * * * cd /path/to/Vordr && ./scripts/backup_artifacts.sh ./artifacts ./backups/artifacts >> /var/log/vordr-backup.log 2>&1
+
+# Weekly complete backup on Sunday at 4 AM
+0 4 * * 0 cd /path/to/Vordr && CLOUD_SYNC=true CLOUD_BUCKET=s3://vordr-backups ./scripts/backup_complete.sh ./backups >> /var/log/vordr-backup.log 2>&1
+
+# Monthly backup with cloud sync on 1st of month at 5 AM
+0 5 1 * * cd /path/to/Vordr && CLOUD_SYNC=true CLOUD_BUCKET=s3://vordr-backups ./scripts/backup_complete.sh ./backups/monthly >> /var/log/vordr-backup.log 2>&1
+
+# ============================================
+# Cleanup Schedules
+# ============================================
+
+# Daily cleanup of old local backups (keep 7 days) at 2 AM
+0 2 * * * find /path/to/Vordr/backups -type d -mtime +7 -exec rm -rf {} + 2>/dev/null
+
+# Weekly log rotation at 1 AM on Monday
+0 1 * * 1 gzip /var/log/vordr-backup.log && mv /var/log/vordr-backup.log.gz /var/log/vordr-backup-$(date +\%Y\%m\%d).log.gz && > /var/log/vordr-backup.log
+
+# ============================================
+# Monitoring
+# ============================================
+
+# Check backup health every 6 hours
+0 */6 * * * [ -f /path/to/Vordr/backups/backup.log ] && tail -1 /path/to/Vordr/backups/backup.log | grep -q SUCCESS || echo "Backup check failed" | mail -s "Vordr Backup Alert" admin@example.com
+
+# ============================================
+# Notes
+# ============================================
+#
+# Environment Variables:
+#   CLOUD_SYNC=true          Enable cloud storage sync
+#   CLOUD_BUCKET=s3://...    Cloud bucket URL
+#   MONGO_ROOT_PASSWORD=...  MongoDB admin password
+#
+# Before installing:
+#   1. Replace /path/to/Vordr with actual path
+#   2. Ensure scripts are executable (chmod +x)
+#   3. Configure cloud credentials if using cloud sync
+#   4. Test manually first!
+#
+# Test a cron schedule:
+#   ./scripts/backup_complete.sh ./backups/test
+#
+# View cron logs:
+#   tail -f /var/log/vordr-backup.log
+#
+# Verify backups:
+#   ls -lh backups/
+#
