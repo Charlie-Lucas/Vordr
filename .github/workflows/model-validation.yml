@@ -1,0 +1,73 @@
+name: Model Validation
+
+on:
+  push:
+    paths:
+      - 'backend-3d/src/modeling/**'
+      - 'backend-3d/tests/**'
+      - 'artifacts/**'
+  pull_request:
+    paths:
+      - 'backend-3d/src/modeling/**'
+      - 'backend-3d/tests/**'
+  workflow_dispatch:
+
+jobs:
+  validate-models:
+    name: Validate 3D Models
+    runs-on: ubuntu-latest
+    
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+      
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: 'pip'
+          cache-dependency-path: backend-3d/requirements.txt
+      
+      - name: Install dependencies
+        run: |
+          cd backend-3d
+          pip install -r requirements.txt
+      
+      - name: Validate environment
+        run: |
+          python scripts/validate_environment.py
+      
+      - name: Generate all models
+        run: |
+          python scripts/generate_all_models.py --output artifacts/validation/
+      
+      - name: Validate generated models
+        run: |
+          python scripts/validate_models.py --path artifacts/validation/ --strict
+      
+      - name: Check model properties
+        run: |
+          cd backend-3d
+          pytest tests/property/ -v --hypothesis-show-statistics
+      
+      - name: Upload validation report
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: validation-report
+          path: |
+            artifacts/validation/
+            backend-3d/htmlcov/
+          retention-days: 30
+      
+      - name: Comment PR with results
+        if: github.event_name == 'pull_request'
+        uses: actions/github-script@v7
+        with:
+          script: |
+            github.rest.issues.createComment({
+              issue_number: context.issue.number,
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              body: '✅ Model validation completed successfully! Check artifacts for details.'
+            })

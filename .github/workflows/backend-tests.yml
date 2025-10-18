@@ -1,0 +1,65 @@
+name: Backend Tests
+
+on:
+  push:
+    branches: [ main, develop, migration/* ]
+    paths:
+      - 'backend-3d/**'
+      - '.github/workflows/backend-tests.yml'
+  pull_request:
+    branches: [ main, develop ]
+    paths:
+      - 'backend-3d/**'
+      - '.github/workflows/backend-tests.yml'
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ['3.12']
+
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+
+    - name: Set up Python ${{ matrix.python-version }}
+      uses: actions/setup-python@v5
+      with:
+        python-version: ${{ matrix.python-version }}
+        cache: 'pip'
+        cache-dependency-path: 'backend-3d/requirements.txt'
+
+    - name: Install dependencies
+      run: |
+        cd backend-3d
+        python -m pip install --upgrade pip
+        pip install -r requirements.txt
+        pip install pytest-cov
+
+    - name: Run unit tests
+      run: |
+        cd backend-3d
+        pytest tests/unit/ -v --cov=src --cov-report=xml --cov-report=term-missing
+
+    - name: Run integration tests
+      run: |
+        cd backend-3d
+        pytest tests/integration/ -v
+
+    - name: Run property-based tests
+      run: |
+        cd backend-3d
+        pytest tests/property/ -v --hypothesis-show-statistics
+
+    - name: Upload coverage to Codecov
+      uses: codecov/codecov-action@v4
+      with:
+        file: ./backend-3d/coverage.xml
+        flags: backend
+        name: backend-coverage
+
+    - name: Check test coverage
+      run: |
+        cd backend-3d
+        pytest tests/ --cov=src --cov-report=term-missing --cov-fail-under=80

@@ -1,0 +1,198 @@
+name: CI/CD Pipeline
+
+on:
+  push:
+    branches: [main, develop, "migration/*"]
+  pull_request:
+    branches: [main, develop]
+  workflow_dispatch:
+
+env:
+  PYTHON_VERSION: "3.12"
+  NODE_VERSION: "18"
+
+jobs:
+  # Backend tests
+  backend-tests:
+    name: Backend Tests
+    runs-on: ubuntu-latest
+    
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+      
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          cache: 'pip'
+          cache-dependency-path: backend-3d/requirements.txt
+      
+      - name: Install backend dependencies
+        run: |
+          cd backend-3d
+          pip install -r requirements.txt
+      
+      - name: Run unit tests
+        run: |
+          cd backend-3d
+          pytest tests/unit/ -v --cov=src --cov-report=xml --cov-report=term-missing
+      
+      - name: Run integration tests
+        run: |
+          cd backend-3d
+          pytest tests/integration/ -v
+      
+      - name: Run property-based tests
+        run: |
+          cd backend-3d
+          pytest tests/property/ -v --hypothesis-show-statistics
+      
+      - name: Upload coverage to Codecov
+        uses: codecov/codecov-action@v4
+        with:
+          files: ./backend-3d/coverage.xml
+          flags: backend
+          name: backend-coverage
+
+  # Linting and formatting
+  code-quality:
+    name: Code Quality
+    runs-on: ubuntu-latest
+    
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+      
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+      
+      - name: Install quality tools
+        run: |
+          pip install ruff black mypy
+      
+      - name: Run Ruff linter
+        run: |
+          cd backend-3d
+          ruff check src/ tests/
+      
+      - name: Check formatting with Black
+        run: |
+          cd backend-3d
+          black --check src/ tests/
+      
+      - name: Run type checking
+        run: |
+          cd backend-3d
+          mypy src/ --ignore-missing-imports
+        continue-on-error: true
+
+  # Docker build test
+  docker-build:
+    name: Docker Build Test
+    runs-on: ubuntu-latest
+    
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+      
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+      
+      - name: Build backend Docker image
+        uses: docker/build-push-action@v5
+        with:
+          context: ./backend-3d
+          file: ./.infrastructure/Dockerfile.backend
+          push: false
+          tags: vordr-backend:test
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+          target: test
+      
+      - name: Test Docker image
+        run: |
+          docker run --rm vordr-backend:test pytest tests/ -v
+
+  # Model generation test
+  model-generation:
+    name: Test Model Generation
+    runs-on: ubuntu-latest
+    needs: [backend-tests]
+    
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+      
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          cache: 'pip'
+          cache-dependency-path: backend-3d/requirements.txt
+      
+      - name: Install dependencies
+        run: |
+          cd backend-3d
+          pip install -r requirements.txt
+      
+      - name: Generate test models
+        run: |
+          python scripts/generate_all_models.py --output artifacts/test/
+      
+      - name: Validate generated models
+        run: |
+          python scripts/validate_models.py --path artifacts/test/
+      
+      - name: Upload artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: generated-models
+          path: artifacts/test/
+          retention-days: 7
+
+  # Security scanning
+  security-scan:
+    name: Security Scanning
+    runs-on: ubuntu-latest
+    
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+      
+      - name: Run Trivy vulnerability scanner
+        uses: aquasecurity/trivy-action@master
+        with:
+          scan-type: 'fs'
+          scan-ref: './backend-3d'
+          format: 'sarif'
+          output: 'trivy-results.sarif'
+      
+      - name: Upload Trivy results to GitHub Security
+        uses: github/codeql-action/upload-sarif@v3
+        with:
+          sarif_file: 'trivy-results.sarif'
+
+  # Deployment (only on main branch)
+  deploy:
+    name: Deploy
+    runs-on: ubuntu-latest
+    needs: [backend-tests, code-quality, docker-build, model-generation]
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+    
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+      
+      - name: Deploy notification
+        run: |
+          echo "🚀 Ready to deploy to production"
+          echo "Implement deployment strategy (Docker registry, Cloud Run, etc.)"
+      
+      # Add actual deployment steps here
+      # Examples:
+      # - Push to Docker registry
+      # - Deploy to Cloud Run / ECS / Kubernetes
+      # - Update documentation site

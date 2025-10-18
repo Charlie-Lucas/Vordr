@@ -1,0 +1,54 @@
+name: Lint
+
+on:
+  push:
+    branches: [ main, develop, migration/* ]
+  pull_request:
+    branches: [ main, develop ]
+
+jobs:
+  lint-python:
+    runs-on: ubuntu-latest
+    
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+
+    - name: Set up Python 3.12
+      uses: actions/setup-python@v5
+      with:
+        python-version: '3.12'
+
+    - name: Install linting tools
+      run: |
+        python -m pip install --upgrade pip
+        pip install ruff black mypy
+
+    - name: Run Ruff
+      run: |
+        cd backend-3d
+        ruff check src/ tests/ --output-format=github
+
+    - name: Check formatting with Black
+      run: |
+        cd backend-3d
+        black --check src/ tests/
+
+    - name: Type check with mypy
+      run: |
+        cd backend-3d
+        mypy src/ --ignore-missing-imports
+      continue-on-error: true  # Type hints pas encore complets
+
+  lint-docker:
+    runs-on: ubuntu-latest
+    
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+
+    - name: Run hadolint
+      uses: hadolint/hadolint-action@v3.1.0
+      with:
+        dockerfile: .infrastructure/Dockerfile.backend
+        failure-threshold: warning
